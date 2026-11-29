@@ -518,8 +518,8 @@ test("each supported Flix pin publishes under /flix/<version>/ while root URLs s
     const rootHome = await readFile(new URL("index.html", site), "utf8");
     assert.match(rootGuide, /<h1[^>]*>Flix formatting style<\/h1>/);
     assert.match(rootHome, /id=(?:"site-flix-version"|site-flix-version)/);
-    assert.match(rootHome, /data-latest=(?:"0\.80\.0"|0\.80\.0)/);
-    assert.match(rootHome, /data-current=(?:"0\.80\.0"|0\.80\.0)/);
+    assert.match(rootHome, /data-latest=(?:"0\.81\.0"|0\.81\.0)/);
+    assert.match(rootHome, /data-current=(?:"0\.81\.0"|0\.81\.0)/);
     // Site root, not a versioned catalog baseURL.
     assert.match(rootHome, /data-base-url=(?:"https:\/\/wstein\.github\.io\/prettier-plugin-flix\/"|https:\/\/wstein\.github\.io\/prettier-plugin-flix\/)/);
     assert.doesNotMatch(rootHome, /data-base-url=[^>\s]*flix\/0\./);
@@ -545,7 +545,7 @@ test("each supported Flix pin publishes under /flix/<version>/ while root URLs s
         assert.match(versionHome, new RegExp(`/flix/${escaped}/playground/`));
         if (version === "0.79.0") {
             assert.match(versionHome, /You are reading the catalog for Flix/);
-            assert.match(versionHome, /Open the 0\.80\.0 catalog/);
+            assert.match(versionHome, /Open the 0\.81\.0 catalog/);
             const comments = await readFile(new URL(`flix/${version}/comments/index.html`, site), "utf8");
             assert.match(comments, /flixVersion 0\.79\.0/);
             // Out-of-range fixtures are omitted; in-range pins stay with their badge.
