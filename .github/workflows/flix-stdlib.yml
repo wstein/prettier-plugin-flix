@@ -21,9 +21,9 @@ on:
   workflow_dispatch:
     inputs:
       flix_tag:
-        description: Exact Flix release tag (default v0.80.0). Blank/schedule uses the latest release.
+        description: Exact Flix release tag (default v0.81.0). Blank/schedule uses the latest release.
         type: string
-        default: v0.80.0
+        default: v0.81.0
 
 permissions:
   contents: read
@@ -52,7 +52,7 @@ jobs:
         id: compiler
         env:
           GH_TOKEN: ${{ github.token }}
-          REQUESTED_TAG: ${{ github.event_name == 'schedule' && 'latest' || inputs.flix_tag || 'v0.80.0' }}
+          REQUESTED_TAG: ${{ github.event_name == 'schedule' && 'latest' || inputs.flix_tag || 'v0.81.0' }}
         run: |
           if [[ "$REQUESTED_TAG" == latest ]]; then
             release=$(gh api repos/flix/flix/releases/latest)
