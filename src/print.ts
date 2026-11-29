@@ -730,7 +730,7 @@ export class Printer {
         const firstSline = this.after(open, flatLeading);
         const compactHandlerClose = this.handlerArgumentOpeners.has(open.symbol.tokenIndex) && comments.length === 0;
         const lastSline = this.after(innerLast, compactHandlerClose ? "" : flatTrailing);
-        const tail: Doc[] = comments.flatMap((c) => [hardline, c]);
+        const tail: Doc[] = comments.length > 0 ? [hardline, ...comments] : [];
 
         const ruleKids = inner.filter((n) => !isTerm(n));
         const isMembers =
@@ -1074,7 +1074,7 @@ export class Printer {
         if (!stmt && comments.length === 0) return [this.tok(open), this.tok(close)];
         const body: Doc[] = [];
         if (stmt) body.push(this.print(stmt));
-        body.push(...comments.flatMap((c) => (stmt || body.length > 0 ? [hardline, c] : [c])));
+        if (comments.length > 0) body.push(...(stmt ? [hardline, ...comments] : comments));
         const vertical =
             comments.length > 0 ||
             this.forceVerticalBlocks > 0 ||
