@@ -324,6 +324,8 @@ their declaration. A Flixdoc block (exactly `///`, not `////`) sits directly
 above that declaration (or its leading annotations) with no blank line in
 between when the last leading comment is Flixdoc. A plain `//` or `////`
 header may keep a blank line before the code.
+Between comments before a closing delimiter, keep at most one blank line.
+[Closing comments fixture](../test/fixtures/comments/closing-comments-gaps.md) ·
 [Declaration spacing fixture](../test/fixtures/declarations/block-spacing.md) ·
 [Flixdoc attachment](../test/fixtures/comments/attach-flixdoc.md)
 
