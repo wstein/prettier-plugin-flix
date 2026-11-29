@@ -51,7 +51,7 @@
       <label class="site-flix-version" hidden>Flix
         <select id="site-flix-version" data-base-url="{{ $siteRoot }}" data-latest="{{ $latestFlix }}" data-current="{{ $currentFlix }}" aria-label="Flix syntax version for this catalog">
           {{ range site.Data.playground.supportedFlixVersions }}
-          <option value="{{ . }}"{{ if eq . $currentFlix }} selected{{ end }}>{{ . }}{{ if eq . $latestFlix }} (latest){{ end }}</option>
+          <option value="{{ . }}"{{ if eq . $currentFlix }} selected{{ end }}>{{ . }}{{ if eq . $latestFlix }} (default){{ end }}</option>
           {{ end }}
         </select>
       </label>
@@ -59,7 +59,7 @@
         Flix
         {{ range site.Data.playground.supportedFlixVersions }}
         {{ if eq . $latestFlix }}
-        <a href="{{ printf "%s%s" $siteRootPath $catalogRest }}"{{ if eq . $currentFlix }} aria-current="page"{{ end }}>{{ . }} (latest)</a>
+        <a href="{{ printf "%s%s" $siteRootPath $catalogRest }}"{{ if eq . $currentFlix }} aria-current="page"{{ end }}>{{ . }} (default)</a>
         {{ else }}
         <a href="{{ printf "%sflix/%s/%s" $siteRootPath . $catalogRest }}"{{ if eq . $currentFlix }} aria-current="page"{{ end }}>{{ . }}</a>
         {{ end }}

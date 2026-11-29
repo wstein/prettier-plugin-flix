@@ -17,8 +17,8 @@ const sample = "def f(): Int32 = 1\n";
 const moduleVal = "val n: Int32 = 1\n";
 const reservedValName = "def val(): Int32 = 42\n";
 
-test("supported versions list 0.79.0 and 0.80.0", () => {
-    assert.deepEqual([...SUPPORTED_FLIX_VERSIONS], ["0.79.0", "0.80.0"]);
+test("supported versions list 0.79.0, 0.80.0 and 0.81.0", () => {
+    assert.deepEqual([...SUPPORTED_FLIX_VERSIONS], ["0.79.0", "0.80.0", "0.81.0"]);
     assert.equal(DEFAULT_FLIX_VERSION, "0.80.0");
     assert.equal(grammarIdForVersion("0.79.0"), "flix-0.79.0");
     assert.equal(grammarIdForVersion("0.80.0"), "flix-0.80.0");
@@ -32,18 +32,18 @@ test("resolveFlixVersion treats omitted values as 0.80.0", () => {
 });
 
 test("resolveFlixVersion rejects unsupported exact versions", () => {
-    assert.throws(() => resolveFlixVersion("0.78.0"), /Unsupported flixVersion "0\.78\.0"\. Supported: 0\.79\.0, 0\.80\.0\./);
-    assert.throws(() => resolveFlixVersion("0.80"), /Unsupported flixVersion "0\.80"\. Supported: 0\.79\.0, 0\.80\.0\./);
-    assert.throws(() => resolveFlixVersion(""), /Unsupported flixVersion ""\. Supported: 0\.79\.0, 0\.80\.0\./);
-    assert.throws(() => resolveFlixVersion("v0.80.0"), /Unsupported flixVersion "v0\.80\.0"\. Supported: 0\.79\.0, 0\.80\.0\./);
-    assert.throws(() => resolveFlixVersion("V0.80.0"), /Unsupported flixVersion "V0\.80\.0"\. Supported: 0\.79\.0, 0\.80\.0\./);
+    assert.throws(() => resolveFlixVersion("0.78.0"), /Unsupported flixVersion "0\.78\.0"\. Supported: 0\.79\.0, 0\.80\.0, 0\.81\.0\./);
+    assert.throws(() => resolveFlixVersion("0.80"), /Unsupported flixVersion "0\.80"\. Supported: 0\.79\.0, 0\.80\.0, 0\.81\.0\./);
+    assert.throws(() => resolveFlixVersion(""), /Unsupported flixVersion ""\. Supported: 0\.79\.0, 0\.80\.0, 0\.81\.0\./);
+    assert.throws(() => resolveFlixVersion("v0.80.0"), /Unsupported flixVersion "v0\.80\.0"\. Supported: 0\.79\.0, 0\.80\.0, 0\.81\.0\./);
+    assert.throws(() => resolveFlixVersion("V0.80.0"), /Unsupported flixVersion "V0\.80\.0"\. Supported: 0\.79\.0, 0\.80\.0, 0\.81\.0\./);
     assert.throws(
         () => resolveFlixVersion(" 0.80.0 "),
-        /Unsupported flixVersion " 0\.80\.0 "\. Supported: 0\.79\.0, 0\.80\.0\./,
+        /Unsupported flixVersion " 0\.80\.0 "\. Supported: 0\.79\.0, 0\.80\.0, 0\.81\.0\./,
     );
     assert.throws(
         () => resolveFlixVersion(0.8),
-        /flixVersion must be an exact Flix compiler version string \(supported: 0\.79\.0, 0\.80\.0\)\./,
+        /flixVersion must be an exact Flix compiler version string \(supported: 0\.79\.0, 0\.80\.0, 0\.81\.0\)\./,
     );
 });
 
@@ -95,7 +95,7 @@ test("Prettier option flixVersion formats with both pins", async () => {
     assert.equal(options.flixVersion.default, "0.80.0");
     assert.deepEqual(
         options.flixVersion.choices.map((c) => c.value),
-        ["0.79.0", "0.80.0"],
+        ["0.79.0", "0.80.0", "0.81.0"],
     );
     const withDefault = await fmt(sample);
     const with80 = await fmt(sample, { flixVersion: "0.80.0" });
@@ -142,7 +142,7 @@ test("recoverFormatting validates flixVersion and uses the selected grammar", as
     assert.match(recovered79 ?? "", /def later\(\): Int32 = 2/);
     await assert.rejects(
         () => recoverFormatting("def f():Int32=1\n", { ...layout80, flixVersion: "0.78.0" }, fmt),
-        /Unsupported flixVersion "0\.78\.0"\. Supported: 0\.79\.0, 0\.80\.0\./,
+        /Unsupported flixVersion "0\.78\.0"\. Supported: 0\.79\.0, 0\.80\.0, 0\.81\.0\./,
     );
 });
 
@@ -156,4 +156,26 @@ test("fingerprint preserves tokens and tree shape under flixVersion 0.79.0", asy
     assert.deepEqual(programProblems(before, after), []);
     // Default fingerprint uses 0.80 and rejects `val` as a name.
     assert.notEqual(fingerprint(source).errors.length, 0);
+});
+
+test("Flix 0.81 uses the 0.80 grammar through the public formatter", async () => {
+    assert.equal(resolveFlixVersion("0.81.0"), "0.81.0");
+    assert.equal(grammarIdForVersion("0.81.0"), "flix-0.80.0");
+    const source = "val n: Int32 = 1\n";
+    const output = await fmt(source, { flixVersion: "0.81.0" });
+    assert.equal(output, await fmt(output, { flixVersion: "0.81.0" }));
+});
+
+test("Flix 0.81 annotation, mathematical operator and region effects are preserved", async () => {
+    const source = `@NoSubEff
+def f(): Unit = ()
+
+def ⊆(x: Bool, y: Bool): Bool = x and y
+def testInfix(): Bool = true ⊆ false
+
+def readWrite(a: Array[Int32, r]): Unit \u005c Read[r] + Write[r] = ???
+`;
+    const output = await fmt(source, { flixVersion: "0.81.0" });
+    assert.deepEqual(programProblems(fingerprint(source, "0.81.0"), fingerprint(output, "0.81.0")), []);
+    assert.equal(await fmt(output, { flixVersion: "0.81.0" }), output);
 });

@@ -12,7 +12,7 @@
     This tree lists fixtures whose <code>minVersion</code> / <code>maxVersion</code> include {{ $currentFlix }} (and cases with no range). Switch to {{ $latestFlix }} for the default plugin catalog.
   </p>
   {{ $rootHome := strings.TrimSuffix (printf "flix/%s/" $currentFlix) site.BaseURL }}
-  <p><a href="{{ $rootHome }}">Open the {{ $latestFlix }} catalog (latest)</a></p>
+  <p><a href="{{ $rootHome }}">Open the {{ $latestFlix }} catalog (default)</a></p>
 </aside>
 {{ else }}
 <p class="version-summary">Catalog for Flix {{ $currentFlix }} (plugin default). Use the Flix control in the toolbar for {{ delimit (site.Data.playground.supportedFlixVersions) " or " }}.</p>
