@@ -40,7 +40,7 @@ jobs:
         with:
           persist-credentials: false
           repository: flix/flix
-          ref: v0.80.0
+          ref: v0.81.0
           path: flix-source
           sparse-checkout: main/src/library
       - uses: actions/setup-node@v5
@@ -59,7 +59,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "### Stdlib idempotence, Flix v0.80.0, shard ${{ matrix.shard }}"
+            echo "### Stdlib idempotence, Flix v0.81.0, shard ${{ matrix.shard }}"
             echo '```'
             grep -E '^(idempotence:|  unknown|idempotence finished)' "$RUNNER_TEMP/sweep.log" || echo "no result: the sweep did not finish"
             echo '```'

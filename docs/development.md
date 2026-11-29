@@ -101,7 +101,7 @@ node scripts/check-corpus.mjs <dir-or-file>...
 
 The corpus check fails if it finds no Flix source or skips every input.
 
-After building, `npm run coverage:syntax` reports named lexer token types, parser rules (including a Datalog breakdown), and labeled alternatives seen in parseable fixture inputs and local Flix files. Pass corpus paths after `--` for a separate report. Coverage always uses the default Flix pin (`DEFAULT_FLIX_VERSION`, currently `0.80.0`): older pins remain selectable for formatting, but the gate tracks the current grammar surface. The denominators come from that generated grammar and include named token types that may be internal or used only for error handling. The fixture mutation tests change known-good outputs and verify that the shared program-preservation checks reject the changes.
+After building, `npm run coverage:syntax` reports named lexer token types, parser rules (including a Datalog breakdown), and labeled alternatives seen in parseable fixture inputs and local Flix files. Pass corpus paths after `--` for a separate report. Coverage always uses the default Flix pin (`DEFAULT_FLIX_VERSION`, currently `0.81.0`): older pins remain selectable for formatting, but the gate tracks the current grammar surface. The denominators come from that generated grammar and include named token types that may be internal or used only for error handling. The fixture mutation tests change known-good outputs and verify that the shared program-preservation checks reject the changes.
 
 On pull requests and main, `npm run coverage:syntax -- --check` requires the Markdown fixtures alone to reach at least 95% of parser rules and 95% of labeled alternatives against the latest pin. The lexer-token counts are informational because the vocabulary includes internal and error tokens. Some fixtures are standalone syntax examples adapted from upstream tests and may rely on surrounding definitions to type-check.
 
@@ -119,9 +119,9 @@ separate deployments.
 exported fixture JSON are shared across builds. Only `baseURL` and
 `params.flixDocVersion` change per tree: embedded editors and the Playground
 default to that pin. Search, chapter nav, and asset URLs stay inside the
-catalog via RelPermalink. Root URLs mirror the latest pin (`0.80.0`);
-`/flix/0.80.0/` is the same catalog under an explicit version prefix.
-`/flix/0.79.0/` is for readers on the older grammar; `/flix/0.81.0/` uses the 0.80 grammar. Unpinned fixtures still
+catalog via RelPermalink. Root URLs mirror the latest pin (`0.81.0`);
+`/flix/0.81.0/` is the same catalog under an explicit version prefix.
+`/flix/0.79.0/` is for readers on the older grammar; `/flix/0.80.0/` and `/flix/0.81.0/` use the 0.80 grammar. Unpinned fixtures still
 bake their static preview with the plugin default; when the catalog selects a
 different pin, Live re-formats under that pin instead of keeping the bake.
 Fixtures whose `minVersion` / `maxVersion` exclude the catalog pin are omitted
@@ -263,8 +263,8 @@ the width, the comment form and token index (comment sites), the kind (`unparsab
 
 ### Stdlib idempotence in CI
 
-The workflow `Stdlib idempotence` (`.github/workflows/stdlib-idempotence.yml`) formats the Flix 0.80.0
-standard library (243 files from a sparse checkout of `flix/flix` at `v0.80.0`) at the eight widths, twice, with
+The workflow `Stdlib idempotence` (`.github/workflows/stdlib-idempotence.yml`) formats the Flix 0.81.0
+standard library from a sparse checkout of `flix/flix` at `v0.81.0` at the eight widths, twice, with
 `npm run review:sweep -- idempotence --no-repo` in three `--shard k/3` jobs (`node --max-old-space-size=1100`).
 A file that is not idempotent and not listed in `test/known-idempotence-failures.json` fails the shard
 (exit 1; the log names file and width and shows the smallest input and the output diff). Each shard writes its
@@ -272,7 +272,7 @@ run count and failures to the step summary. It is not a required check.
 
 - Trigger: pull requests that touch `src/**`, `scripts/review-sweep.mjs`, `scripts/review-sweep-lib.mjs`,
   `test/known-idempotence-failures.json`, `test/lib.mjs`, `test/fixture.mjs`, `package.json`, `package-lock.json`,
-  `rescript.json` or the workflow file; `workflow_dispatch`. The sweep is 1944 runs (648 per shard). Measured: about
+  `rescript.json` or the workflow file; `workflow_dispatch`. The number of runs depends on the standard-library file count. Measured: about
   4 minutes per shard locally; on GitHub runners (one run, PR #220) the sweep took 122.5 s, 235.9 s and 190.7 s
   and the three jobs 2.3 to 4.2 minutes.
 - Reproduce locally: `npm run build`, then
@@ -475,7 +475,7 @@ The compiler oracle compiles each file in its own throwaway project, as flix/fli
 
 The **Flix standard library compilation** workflow runs on pull requests and
 `main` pushes that touch formatter sources (`src/**`), weekly on a schedule, and
-on demand. It pins Flix to `v0.80.0` by default; override with `flix_tag` on
+on demand. It pins Flix to `v0.81.0` by default; override with `flix_tag` on
 `workflow_dispatch`. The weekly schedule uses the latest Flix release. The
 release workflow runs the same steps with its own `flix_tag` input. It extracts
 the sources bundled in the release JAR, compiles the original library as a
