@@ -441,11 +441,11 @@ test("the published formatter and preview honor flixVersion", async () => {
 
 test("the Playground page exposes Flix version choices", async () => {
     assert.match(page, /data-flix-version/);
-    assert.match(page, /<option[^>]*value=(?:"0\.80\.0"|0\.80\.0)[^>]*selected/);
+    assert.match(page, /<option[^>]*value=(?:"0\.81\.0"|0\.81\.0)[^>]*selected/);
     assert.match(page, /<option[^>]*value=(?:"0\.79\.0"|0\.79\.0)/);
-    assert.match(page, /<option[^>]*value=(?:"0\.81\.0"|0\.81\.0)/);
+    assert.match(page, /<option[^>]*value=(?:"0\.80\.0"|0\.80\.0)/);
     const data = JSON.parse(await readFile(new URL("../docs/data/playground.json", import.meta.url), "utf8"));
-    assert.equal(data.defaultFlixVersion, "0.80.0");
+    assert.equal(data.defaultFlixVersion, "0.81.0");
     assert.deepEqual(data.supportedFlixVersions, ["0.79.0", "0.80.0", "0.81.0"]);
 });
 

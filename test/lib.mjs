@@ -8,7 +8,7 @@ import { findStringContinuationError } from "../dist/parse.js";
 export const fmt = (text, opts = {}) =>
     format(text, { parser: "flix", plugins: [plugin], ...opts });
 
-/** Lexer and parser classes for an exact Flix pin (default 0.80.0). */
+/** Lexer and parser classes for an exact Flix pin (default 0.81.0). */
 function grammarClasses(flixVersion = DEFAULT_FLIX_VERSION) {
     return grammarForId(grammarIdForVersion(resolveFlixVersion(flixVersion)));
 }

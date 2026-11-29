@@ -4,7 +4,7 @@ export const SUPPORTED_FLIX_VERSIONS = ["0.79.0", "0.80.0", "0.81.0"] as const;
 export type FlixVersion = (typeof SUPPORTED_FLIX_VERSIONS)[number];
 
 /** Grammar used when `flixVersion` is omitted from Prettier options. */
-export const DEFAULT_FLIX_VERSION: FlixVersion = "0.80.0";
+export const DEFAULT_FLIX_VERSION: FlixVersion = "0.81.0";
 
 /**
  * Stable id for the generated grammar bundle that implements a Flix version.

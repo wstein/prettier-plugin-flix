@@ -94,13 +94,13 @@ test("catalog and Playground publish share previews and keep the mobile brand li
 test("the catalog switcher preserves the page, query, and fragment in both directions", async ({ page }) => {
     const suffix = "formatting/?from=guide#line-width-and-indentation";
     const picker = page.getByLabel("Flix syntax version for this catalog");
-    for (const prefix of ["", "flix/0.80.0/"]) {
+    for (const [prefix, initial] of [["", "0.81.0"], ["flix/0.80.0/", "0.80.0"], ["flix/0.81.0/", "0.81.0"]]) {
         await page.goto(siteUrl + prefix + suffix);
-        await expect(picker).toHaveValue("0.80.0");
+        await expect(picker).toHaveValue(initial);
         await picker.selectOption("0.79.0");
         await expect(page).toHaveURL(siteUrl + "flix/0.79.0/" + suffix);
         await expect(picker).toHaveValue("0.79.0");
-        await picker.selectOption("0.80.0");
+        await picker.selectOption("0.81.0");
         await expect(page).toHaveURL(siteUrl + suffix);
     }
 });
@@ -111,7 +111,7 @@ test("catalog version links work with JavaScript disabled", async ({ browser }) 
         const page = await context.newPage();
         await page.goto(siteUrl + "flix/0.79.0/formatting/");
         await expect(page.getByLabel("Flix syntax version for this catalog")).toBeHidden();
-        await page.getByRole("link", { name: "0.80.0 (default)", exact: true }).click();
+        await page.getByRole("link", { name: "0.81.0 (default)", exact: true }).click();
         await expect(page).toHaveURL(siteUrl + "formatting/");
         await page.getByRole("link", { name: "0.79.0", exact: true }).click();
         await expect(page).toHaveURL(siteUrl + "flix/0.79.0/formatting/");
@@ -893,7 +893,7 @@ test("the Playground example menu filters by Flix version ranges", async ({ page
     const examples = page.getByLabel("Example");
     const version = page.getByLabel("Flix version");
     await expect(examples).toBeEnabled();
-    await expect(version).toHaveValue("0.80.0");
+    await expect(version).toHaveValue("0.81.0");
 
     // From-version only: module-level val is listed under 0.80, hidden under 0.79.
     await expect(examples.locator("option", { hasText: "Module-level value" })).toHaveCount(1);
