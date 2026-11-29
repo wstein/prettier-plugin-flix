@@ -70,7 +70,7 @@ Add the plugin to your `.prettierrc.json`.
 ```
 
 `flixVersion` selects the exact Flix compiler grammar. Omit it to keep the
-current default (`0.80.0`). Supported values are `0.79.0` and `0.80.0`;
+current default (`0.80.0`). Flix 0.81.0 uses the 0.80.0 grammar. Supported values are `0.79.0`, `0.80.0`, and `0.81.0`;
 unsupported values fail with a clear error. The CLI flag is `--flix-version`.
 
 Projects that pin different Flix compilers in one repository can override the

@@ -111,7 +111,7 @@ test("catalog version links work with JavaScript disabled", async ({ browser }) 
         const page = await context.newPage();
         await page.goto(siteUrl + "flix/0.79.0/formatting/");
         await expect(page.getByLabel("Flix syntax version for this catalog")).toBeHidden();
-        await page.getByRole("link", { name: "0.80.0 (latest)", exact: true }).click();
+        await page.getByRole("link", { name: "0.80.0 (default)", exact: true }).click();
         await expect(page).toHaveURL(siteUrl + "formatting/");
         await page.getByRole("link", { name: "0.79.0", exact: true }).click();
         await expect(page).toHaveURL(siteUrl + "flix/0.79.0/formatting/");
