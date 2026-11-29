@@ -43,7 +43,7 @@ export const options: SupportOptions = {
         category: "Flix",
         type: "choice",
         default: DEFAULT_FLIX_VERSION,
-        description: "Exact Flix compiler version whose grammar the parser uses.",
+        description: "Flix grammar selection; Flix 0.81 uses the 0.80 grammar and does not report every compiler syntax error.",
         choices: SUPPORTED_FLIX_VERSIONS.map((value) => ({
             value,
             description: `Flix ${value}`,

@@ -170,7 +170,7 @@ function buildTokenInfo(tokens: Token[], Lexer: FlixLexerClass): Map<number, Tok
 }
 
 /**
- * Parse Flix source with the grammar for `flixVersion` (default 0.80.0).
+ * Parse Flix source with the grammar for `flixVersion` (default 0.81.0).
  * Selects the generated bundle through `grammarIdForVersion`.
  */
 export function parseFlix(text: string, options: ParseFlixOptions = {}): FlixRoot {

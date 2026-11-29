@@ -19,14 +19,14 @@ const reservedValName = "def val(): Int32 = 42\n";
 
 test("supported versions list 0.79.0, 0.80.0 and 0.81.0", () => {
     assert.deepEqual([...SUPPORTED_FLIX_VERSIONS], ["0.79.0", "0.80.0", "0.81.0"]);
-    assert.equal(DEFAULT_FLIX_VERSION, "0.80.0");
+    assert.equal(DEFAULT_FLIX_VERSION, "0.81.0");
     assert.equal(grammarIdForVersion("0.79.0"), "flix-0.79.0");
     assert.equal(grammarIdForVersion("0.80.0"), "flix-0.80.0");
 });
 
-test("resolveFlixVersion treats omitted values as 0.80.0", () => {
-    assert.equal(resolveFlixVersion(undefined), "0.80.0");
-    assert.equal(resolveFlixVersion(null), "0.80.0");
+test("resolveFlixVersion treats omitted values as 0.81.0", () => {
+    assert.equal(resolveFlixVersion(undefined), "0.81.0");
+    assert.equal(resolveFlixVersion(null), "0.81.0");
     assert.equal(resolveFlixVersion("0.80.0"), "0.80.0");
     assert.equal(resolveFlixVersion("0.79.0"), "0.79.0");
 });
@@ -53,7 +53,7 @@ test("parseFlix and the Prettier parser hand-off accept both supported versions"
     const v79 = parseFlix(sample, { flixVersion: "0.79.0" });
     assert.equal(omitted.type, "flix-root");
     assert.equal(omitted.grammarId, "flix-0.80.0");
-    assert.equal(omitted.flixVersion, "0.80.0");
+    assert.equal(omitted.flixVersion, "0.81.0");
     assert.equal(v80.grammarId, "flix-0.80.0");
     assert.equal(v79.grammarId, "flix-0.79.0");
     assert.equal(v79.flixVersion, "0.79.0");
@@ -92,7 +92,7 @@ test("def val is rejected under 0.80.0 because val is reserved", () => {
 
 test("Prettier option flixVersion formats with both pins", async () => {
     assert.equal(options.flixVersion.type, "choice");
-    assert.equal(options.flixVersion.default, "0.80.0");
+    assert.equal(options.flixVersion.default, "0.81.0");
     assert.deepEqual(
         options.flixVersion.choices.map((c) => c.value),
         ["0.79.0", "0.80.0", "0.81.0"],
@@ -178,4 +178,17 @@ def readWrite(a: Array[Int32, r]): Unit \u005c Read[r] + Write[r] = ???
     const output = await fmt(source, { flixVersion: "0.81.0" });
     assert.deepEqual(programProblems(fingerprint(source, "0.81.0"), fingerprint(output, "0.81.0")), []);
     assert.equal(await fmt(output, { flixVersion: "0.81.0" }), output);
+});
+
+// Parser2 rejects these inputs in Flix 0.81, but the shared 0.80 grammar
+// currently accepts them. Pin this limitation until the grammar is updated.
+test("Flix 0.81 shared grammar accepts two compiler-invalid declarations", async () => {
+    for (const source of [
+        "enum E(Int32) { case C }\n",
+        "eff E { def op(): Unit \\ IO }\n",
+    ]) {
+        const output = await fmt(source, { flixVersion: "0.81.0" });
+        assert.deepEqual(programProblems(fingerprint(source, "0.81.0"), fingerprint(output, "0.81.0")), []);
+        assert.equal(await fmt(output, { flixVersion: "0.81.0" }), output);
+    }
 });
