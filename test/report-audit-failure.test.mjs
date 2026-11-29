@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -9,6 +9,7 @@ import { reportAuditFailure } from "../scripts/report-audit-failure.mjs";
 
 const marker = "<!-- official-flix-examples-scheduled-failure -->";
 const script = fileURLToPath(new URL("../scripts/report-audit-failure.mjs", import.meta.url));
+const posix = process.platform !== "win32";
 
 const baseEnv = {
     GITHUB_REPOSITORY: "wstein/prettier-plugin-flix",
@@ -132,9 +133,9 @@ test("scheduled audit failures ignore pull requests, other authors and unmarked 
     assert.match(created.body, new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });
 
-test("the report-audit-failure CLI exits when gh api fails", () => {
+test("the report-audit-failure CLI exits when gh api fails", { skip: !posix }, (t) => {
     const bin = mkdtempSync(join(tmpdir(), "report-audit-gh-"));
-    mkdirSync(bin, { recursive: true });
+    t.after(() => rmSync(bin, { recursive: true, force: true }));
     writeFileSync(join(bin, "gh"), "#!/bin/sh\necho 'gh api failed' >&2\nexit 1\n", { mode: 0o755 });
     const result = spawnSync(process.execPath, [script], {
         encoding: "utf8",
@@ -149,5 +150,5 @@ test("the report-audit-failure CLI exits when gh api fails", () => {
         },
     });
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /gh api failed|Command failed|exit/i);
+    assert.match(result.stderr, /gh api failed/);
 });
