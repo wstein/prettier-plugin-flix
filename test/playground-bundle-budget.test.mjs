@@ -47,7 +47,7 @@ async function buildFormatter(outdir, plugins) {
  * Write a fixture tree with exact byte sizes for accounting tests.
  * `chunks` is a list of `[name, size]` pairs; names must match `chunk-[A-Z0-9]+.js`.
  */
-async function writeSizedBundle(dir, { entry = 100, chunks = [["chunk-BBBB.js", 200]], grammar079, grammar080 }) {
+async function writeSizedBundle(dir, { entry = 100, chunks = [["chunk-BBBB.js", 200]], grammar079, grammar080, grammar081 = grammar080 }) {
     const formatterAsset = "format-flix-AAAA.js";
     await writeFile(join(dir, formatterAsset), Buffer.alloc(entry));
     for (const [name, size] of chunks) {
@@ -55,6 +55,7 @@ async function writeSizedBundle(dir, { entry = 100, chunks = [["chunk-BBBB.js", 
     }
     await writeFile(join(dir, "grammar-079-CCCC.js"), Buffer.alloc(grammar079));
     await writeFile(join(dir, "grammar-080-DDDD.js"), Buffer.alloc(grammar080));
+    await writeFile(join(dir, "grammar-081-EEEE.js"), Buffer.alloc(grammar081));
     return formatterAsset;
 }
 

@@ -28,7 +28,7 @@ test.beforeAll(async () => {
     server = createServer(async (request, response) => {
         try {
             const path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-            const grammar = path.match(/\/grammar-(079|080)-[A-Z0-9]+\.js$/);
+            const grammar = path.match(/\/grammar-(079|080|081)-[A-Z0-9]+\.js$/);
             if (grammar) requestedGrammars.add(grammar[1]);
             if (unavailableFormatter?.test(path)) {
                 response.writeHead(404).end();
@@ -1014,6 +1014,7 @@ test("a line-width error clears the input diagnostic", async ({ page }) => {
 for (const [version, pin, otherVersion, otherPin] of [
     ["0.79.0", "079", "0.80.0", "080"],
     ["0.80.0", "080", "0.79.0", "079"],
+    ["0.81.0", "081", "0.80.0", "080"],
 ]) {
     test("a cold Playground loads only the selected grammar " + version, async ({ page }) => {
         requestedGrammars.clear();
@@ -1037,7 +1038,7 @@ for (const failure of ["load", "grammar load", "timeout"]) {
     test(`the Playground can retry after a formatter ${failure} failure`, async ({ page }) => {
         const workerAsset = /\/playground-worker\.[a-f0-9]+\.js$/;
         if (failure === "load") unavailableFormatter = /\/format-flix\.[a-f0-9]+\.js$/;
-        else if (failure === "grammar load") unavailableFormatter = /\/grammar-080-[A-Z0-9]+\.js$/;
+        else if (failure === "grammar load") unavailableFormatter = /\/grammar-081-[A-Z0-9]+\.js$/;
         else await page.route(workerAsset, (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
         const status = page.locator("[data-full-playground]").getByRole("status", { includeHidden: true });
         try {

@@ -16,7 +16,10 @@ const kind = (n: Node): string => (isTerm(n) ? "<token>" : n.constructor.name.re
 const kids = (n: Node): Node[] => (isTerm(n) ? [] : ((n.children ?? []) as Node[]));
 
 /** Flix 0.80 places types without a kind ascription inside a single-child rule. */
-const withoutTypeWrapper = (n: Node): Node => kind(n) === "UnascribedType" ? kids(n)[0] : n;
+const withoutTypeWrapper = (n: Node): Node => {
+    while ((kind(n) === "UnascribedType" || kind(n) === "TypeAndEffect") && kids(n).length === 1) n = kids(n)[0];
+    return n;
+};
 
 function isTupleLiteral(node: Node): boolean {
     while (!isTerm(node)) {
@@ -1591,9 +1594,20 @@ export class Printer {
         const parentKind = kind(n);
         const typeIndex = children.findIndex((child) => kind(child) === "TypeAndEffect");
         if (this.flat > 0 || typeIndex < 0) return this.seq(children, parentKind);
-        const type = withoutTypeWrapper(kids(children[typeIndex])[0]);
+        const typeAndEffect = kids(children[typeIndex]);
+        const type = withoutTypeWrapper(typeAndEffect[0]);
         const clauses = children.slice(typeIndex + 1);
-        const hasEffect = kind(type) === "EffectAnnotatedType";
+        let arrowTail: Node = type;
+        const arrowParts: Node[] = [];
+        while (kind(arrowTail) === "ArrowType") {
+            const [left, arrow, right] = kids(arrowTail);
+            arrowParts.push(left, arrow);
+            arrowTail = right;
+            if (kind(arrowTail) === "TypeAndEffect" && kids(arrowTail).length > 1) break;
+            arrowTail = withoutTypeWrapper(arrowTail);
+        }
+        const arrowEffect = arrowParts.length > 0 && kind(arrowTail) === "TypeAndEffect" && kids(arrowTail).length > 1;
+        const hasEffect = typeAndEffect.length > 1 || kind(type) === "EffectAnnotatedType" || arrowEffect;
         if (!hasEffect && clauses.length === 0 && kind(type) !== "ApplyType") return this.seq(children, parentKind);
         const first = firstTerm(n)!;
         const last = lastTerm(children[children.length - 1])!;
@@ -1604,9 +1618,10 @@ export class Printer {
             }
         }
 
-        const [result, slash, effect] = hasEffect ? kids(type) : [type];
+        const [result, slash, effect] = typeAndEffect.length > 1 ? [type, ...typeAndEffect.slice(1)] : arrowEffect ? [type, ...kids(arrowTail).slice(1)] : hasEffect ? kids(type) : [type];
         const prefix = this.seq(children.slice(0, typeIndex), parentKind);
-        const parts: Doc[] = [this.print(result)];
+        const resultDoc = arrowEffect ? this.printArrowType(result as ParserRuleContext, true) : this.print(result);
+        const parts: Doc[] = [resultDoc];
         if (hasEffect) parts.push(this.seq([slash, effect], "EffectAnnotatedType"));
         parts.push(...clauses.map((clause) => this.print(clause)));
         const ordinary: Doc = [prefix, " ", join(" ", parts)];
@@ -1629,7 +1644,7 @@ export class Printer {
             // Only a chain of two or more arrows moves; a single arrow keeps the layout
             // of the ordinary signature wrap. Arrows nest to the right: `a -> (b -> c)`.
             let arrows = 0;
-            for (let type: Node = result; kind(type) === "ArrowType"; type = kids(type as ParserRuleContext)[2]) arrows++;
+            for (let type: Node = result; kind(type) === "ArrowType"; type = withoutTypeWrapper(kids(type as ParserRuleContext)[2])) arrows++;
             if (arrows < 2) return null;
             // A chain always has a clause or an effect after it; the bare chain returns early.
             const more = join(" ", parts.slice(1));
@@ -1717,7 +1732,7 @@ export class Printer {
 
     // --------------------------------------------------------------- operators
 
-    private printArrowType(n: ParserRuleContext): Doc {
+    private printArrowType(n: ParserRuleContext, omitFinalEffect = false): Doc {
         const children = kids(n);
         if (this.flat > 0) return this.seq(children, "ArrowType");
 
@@ -1728,7 +1743,7 @@ export class Printer {
         const head = this.seq([first, arrow], "ArrowType");
         const continuation: Doc[] = [];
         let previousArrow = arrow;
-        let rest = result;
+        let rest = withoutTypeWrapper(result);
         // Flix associates arrow types to the right. Parenthesized types and
         // effect annotations keep their own layout.
         while (kind(rest) === "ArrowType") {
@@ -1738,8 +1753,9 @@ export class Printer {
                 this.seq([this.ls(parameter), nextArrow], "ArrowType"),
             );
             previousArrow = nextArrow;
-            rest = remaining;
+            rest = withoutTypeWrapper(remaining);
         }
+        if (omitFinalEffect && kind(rest) === "TypeAndEffect" && kids(rest).length > 1) rest = kids(rest)[0];
         continuation.push(indent([this.after(lastTerm(previousArrow), line), this.print(this.ls(rest))]));
         // `placeBody` keeps a type that a comment breaks on the line of its `=`.
         const previous = firstToken === null ? null : prevTerm(firstToken);

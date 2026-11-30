@@ -2,8 +2,8 @@
 /**
  * Generate antlr-ng TypeScript targets for each supported Flix grammar pin.
  *
- * - `flix-0.80.0` comes from the pinned `@wstein/flix-antlr-grammar` package.
- * - `flix-0.79.0` comes from the vendored pin under `third_party/`.
+ * - `flix-0.81.0` comes from the pinned `@wstein/flix-antlr-grammar` package.
+ * - `flix-0.80.0` and `flix-0.79.0` come from the vendored pin under `third_party/`.
  *
  * Their embedded actions use Java syntax, and antlr-ng's TypeScript target
  * ignores `options { superClass }`. Adapt each generated copy:
@@ -32,9 +32,14 @@ const HELPERS = [
 /** Grammar sources keyed by FlixGrammarId. */
 const PINS = [
     {
-        id: "flix-0.80.0",
+        id: "flix-0.81.0",
         root: join(pkg, "node_modules", "@wstein", "flix-antlr-grammar"),
         copyLexerBase: true,
+    },
+    {
+        id: "flix-0.80.0",
+        root: join(pkg, "third_party", "flix-antlr-grammar-0.80.0"),
+        copyLexerBase: false,
     },
     {
         id: "flix-0.79.0",

@@ -36,6 +36,7 @@ export function createGrammarCache(loaders) {
 const cache = createGrammarCache({
     "flix-0.79.0": () => import("../../../dist/grammar-079.js").then(({ grammar79 }) => grammar79),
     "flix-0.80.0": () => import("../../../dist/grammar-080.js").then(({ grammar80 }) => grammar80),
+    "flix-0.81.0": () => import("../../../dist/grammar-081.js").then(({ grammar81 }) => grammar81),
 });
 
 export async function loadFormatterGrammar(options) {

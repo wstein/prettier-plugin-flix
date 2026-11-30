@@ -35,8 +35,8 @@ It follows the standard plugin shape: a **parser** (source → AST) and a **prin
 
 | Piece | Where | Notes |
 | --- | --- | --- |
-| Grammar | `@wstein/flix-antlr-grammar` (0.80.0 pin) plus `third_party/flix-antlr-grammar-0.79.0` | [`wstein/flix-antlr-grammar`](https://github.com/wstein/flix-antlr-grammar). `npm run generate` emits `src/generated/flix-0.80.0/` from the npm pin and `src/generated/flix-0.79.0/` from the vendored 0.79 commit. |
-| Version selection | `src/flix-version.ts`, `src/grammar.ts` | `flixVersion` / `--flix-version` maps an exact compiler version to a grammar id (`0.81.0` and `0.80.0` → `flix-0.80.0`, `0.79.0` → `flix-0.79.0`). `grammarForId` loads the matching generated lexer and parser. First increment of [#166](https://github.com/wstein/prettier-plugin-flix/issues/166): explicit selection, a second pin with a confirmed syntax difference (`val`), README `overrides` for mixed pins, packed-artifact checks for both versions, and token/tree preservation under `0.79.0`. |
+| Grammar | `@wstein/flix-antlr-grammar` (0.81 pin) plus vendored 0.79 and 0.80 grammars | [`wstein/flix-antlr-grammar`](https://github.com/wstein/flix-antlr-grammar). `npm run generate` emits `src/generated/flix-0.81.0/` from the package pin and the 0.79 and 0.80 trees from vendored commits. |
+| Version selection | `src/flix-version.ts`, `src/grammar.ts` | `flixVersion` / `--flix-version` maps an exact compiler version to a grammar id (each version maps to its matching grammar id). `grammarForId` loads the matching generated lexer and parser. First increment of [#166](https://github.com/wstein/prettier-plugin-flix/issues/166): explicit selection, a second pin with a confirmed syntax difference (`val`), README `overrides` for mixed pins, packed-artifact checks for both versions, and token/tree preservation under `0.79.0`. |
 | Parser | `src/parse.ts` | The `antlr4ng` runtime over the selected grammar. Returns one root node that carries `flixVersion`, `grammarId`, the ANTLR parse tree, the code-point source, and the comment/line-break facts read from the hidden token channels. |
 | Printer | `src/print.ts` | Shared `flix-ast` printer. Walks the parse tree with that tree's grammar token constants (`VAL` shifts later lexer indices between 0.79 and 0.80). |
 | Plugin | `src/index.ts` | `languages`, `parsers.flix` (`astFormat: "flix-ast"`), `printers["flix-ast"]`, `options` (`flixVersion`), `defaultOptions`, `recoverFormatting`. |
@@ -121,7 +121,7 @@ exported fixture JSON are shared across builds. Only `baseURL` and
 default to that pin. Search, chapter nav, and asset URLs stay inside the
 catalog via RelPermalink. Root URLs mirror the latest pin (`0.81.0`);
 `/flix/0.81.0/` is the same catalog under an explicit version prefix.
-`/flix/0.79.0/` is for readers on the older grammar; `/flix/0.80.0/` and `/flix/0.81.0/` use the 0.80 grammar. Unpinned fixtures still
+Each catalog uses the grammar for its version. Unpinned fixtures still
 bake their static preview with the plugin default; when the catalog selects a
 different pin, Live re-formats under that pin instead of keeping the bake.
 Fixtures whose `minVersion` / `maxVersion` exclude the catalog pin are omitted

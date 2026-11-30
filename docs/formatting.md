@@ -55,14 +55,14 @@ default. Supported values:
 
 | `flixVersion` | Grammar |
 | --- | --- |
-| `0.81.0` (default) | Current `@wstein/flix-antlr-grammar` pin (`flix-0.80.0`) |
-| `0.80.0` | Current `@wstein/flix-antlr-grammar` pin (`flix-0.80.0`) |
+| `0.81.0` (default) | Current `@wstein/flix-antlr-grammar` pin (`flix-0.81.0`) |
+| `0.80.0` | Vendored 0.80 grammar (`flix-0.80.0`) |
 | `0.79.0` | Vendored `@wstein/flix-antlr-grammar` commit before reserved `val` (`flix-0.79.0`) |
 
 Flix 0.80.0 adds reserved `KeywordVal` and module-level `Decl.Val`, so
 `val n: Int32 = 1` parses under `0.80.0` and is rejected under `0.79.0`, while
 `def val(): Int32 = 42` is rejected under `0.80.0` because `val` is reserved.
-The shared grammar accepts `enum E(Int32) { case C }` and `eff E { def op(): Unit \ IO }` even though the 0.81 compiler rejects them. Formatting does not replace compiler diagnostics.
+The 0.81 grammar rejects `enum E(Int32) { case C }` and `eff E { def op(): Unit \ IO }`. Formatting does not replace compiler diagnostics.
 Unsupported values error. Keep one `flix` parser and `.flix` language entry for
 every pin; the shared `flix-ast` printer uses each parse tree's grammar token
 constants. The Playground and embedded editors offer the same choices; a
