@@ -12,7 +12,7 @@ function setup(source) {
     let block;
     const tokens = [];
     function visit(node) {
-        if (node.constructor.name === "BlockContext" && printer.isPipeCallbackBlock(node)) block = node;
+        if (node.constructor.name === "PrimaryExpressionContext" && node.children?.[0]?.constructor.name === "BlockPrimaryContext" && printer.isPipeCallbackBody(node)) block = node;
         for (const child of node.children ?? []) visit(child);
     }
     visit(root.tree);

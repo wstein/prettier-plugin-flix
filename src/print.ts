@@ -112,14 +112,14 @@ const SELF_SPACED = new Set(["DeclPrefix", "AnnotationList", "ModifierList"]);
 const BLANK_AFTER_BRACE = new Set(["ModDeclaration", "TraitDeclaration", "InstanceDeclaration", "EffDeclaration", "StructDeclaration"]);
 const DECLARATION_BLOCKS = new Set(["ModDeclaration", "TraitDeclaration", "InstanceDeclaration", "EffDeclaration"]);
 
-type CachedBlock = {
+type CachedBody = {
     doc: Doc;
     consumed: number[];
     lineStart: number[];
     handlerOpeners: number[];
     alignment: boolean;
 };
-type BlockDocCache = WeakMap<Map<number, TokenInfo>, WeakMap<Node, Map<string, CachedBlock>>>;
+type BodyDocCache = WeakMap<Map<number, TokenInfo>, WeakMap<Node, Map<string, CachedBody>>>;
 
 export class Printer {
     hasAlignmentCandidates = false;
@@ -151,7 +151,7 @@ export class Printer {
         private printWidth: number,
         private tabWidth: number,
         private alignmentIndent?: ReadonlyMap<number, number>,
-        private readonly blockDocs: BlockDocCache = new WeakMap(),
+        private readonly bodyDocs: BodyDocCache = new WeakMap(),
     ) {
         const L = grammarForId(root.grammarId).Lexer;
         this.L = L;
@@ -964,7 +964,7 @@ export class Printer {
     }
 
     private forkPrinter(): Printer {
-        const printer = new Printer(this.root, this.printWidth, this.tabWidth, this.alignmentIndent, this.blockDocs);
+        const printer = new Printer(this.root, this.printWidth, this.tabWidth, this.alignmentIndent, this.bodyDocs);
         printer.flat = this.flat;
         printer.forceVerticalBlocks = this.forceVerticalBlocks;
         printer.softTrailBreaks = this.softTrailBreaks;
@@ -1002,6 +1002,10 @@ export class Printer {
 
     print(n: Node): Doc {
         if (isTerm(n)) return this.tok(n);
+        return this.isPipeCallbackBody(n) ? this.printCachedBody(n) : this.printUncached(n);
+    }
+
+    private printUncached(n: ParserRuleContext): Doc {
         const k = kind(n);
         if (k === "Declaration") {
             const end = ignoredDeclarationEnd(this.root, n);
@@ -1019,7 +1023,7 @@ export class Printer {
             case "OperationArrowType": return this.printArrowType(n);
             case "Statement": return this.printStatement(n);
             case "UseExpr": return this.printUseExpr(n);
-            case "Block": return this.isPipeCallbackBlock(n) ? this.printCachedBlock(n) : this.printBlock(n);
+            case "Block": return this.printBlock(n);
             case "MatchLambdaExpr": return this.printMatchLambda(n);
             case "IfExpr": return this.printIf(n);
             case "ForeachExpr": return this.printForeach(n);
@@ -1121,29 +1125,27 @@ export class Printer {
         return parts.length > 1 || (parts.length === 1 && ["LetExpr", "LocalDefExpr", "UseExpr"].includes(kind(parts[0].expr)));
     }
 
-    /** Only callback blocks in a single-argument pipeline are printed in both alternatives. */
-    private isPipeCallbackBlock(n: Node): boolean {
-        const primary = n.parent as Node | null;
-        const expression = primary?.parent as Node | null;
-        const lambda = expression?.parent as Node | null;
-        const argument = lambda?.parent as Node | null;
+    /** A single-argument pipeline callback body is printed in multiple alternatives. */
+    private isPipeCallbackBody(n: Node): boolean {
+        const lambda = n.parent as Node | null;
+        if (!lambda || kind(lambda) !== "LambdaExpr") return false;
+        const argument = lambda.parent as Node | null;
         const args = argument?.parent as Node | null;
         const call = args?.parent as Node | null;
         const pipe = call?.parent as Node | null;
         if (!pipe) return false;
-        const parts = this.compactPipeParts(pipe);
-        return !!parts && parts.body === expression;
+        return this.compactPipeParts(pipe)?.body === n;
     }
 
-    /** Reuse a block document across alternative printers with the same relevant state. */
-    private printCachedBlock(n: ParserRuleContext): Doc {
-        // A Block always has opening and closing terminals in the grammar.
+    /** Reuse a callback body document across alternative printers with the same relevant state. */
+    private printCachedBody(n: ParserRuleContext): Doc {
+        // Every parsed expression has a first and last terminal.
         const first = firstTerm(n)!.symbol.tokenIndex;
         const last = lastTerm(n)!.symbol.tokenIndex;
-        let roots = this.blockDocs.get(this.root.info);
+        let roots = this.bodyDocs.get(this.root.info);
         if (!roots) {
             roots = new WeakMap();
-            this.blockDocs.set(this.root.info, roots);
+            this.bodyDocs.set(this.root.info, roots);
         }
         let entries = roots.get(n);
         if (!entries) {
@@ -1165,7 +1167,7 @@ export class Printer {
         const consumed = new Set(this.consumed);
         const lineStart = new Set(this.lineStart);
         const handlerOpeners = new Set(this.handlerArgumentOpeners);
-        const value = this.printBlock(n);
+        const value = this.printUncached(n);
         entries.set(key, {
             doc: value,
             consumed: [...this.consumed].filter((index) => !consumed.has(index)),
@@ -1612,7 +1614,8 @@ export class Printer {
         // A trailing comment on the call can attach to its semicolon after printing.
         const separator = l && nextTerm(l);
         const commentOnSeparator = separator && this.hasComment(separator);
-        const arrowComment = kind(binding) === "LetExpr" && !commentBeforeBinding && !commentOnSeparator && !this.hasComment(arrow)
+        const pipeBody = kind(body) === "UserOpExpr";
+        const arrowComment = pipeBody && kind(binding) === "LetExpr" && !commentBeforeBinding && !commentOnSeparator && !this.hasComment(arrow)
             ? this.pipeArrowComment(body) : undefined;
         if (arrowComment) {
             const inline = this.forkPrinter().pipeArrowCommentDoc(body, false);
@@ -1628,7 +1631,7 @@ export class Printer {
                 ...(opener ? [[this.after(arrow, " ", true), opener]] : []),
                 [this.after(arrow, " ", true), split], indent([this.after(arrow, line), fallback])]);
         }
-        const compact = kind(binding) === "LetExpr" && !commentBeforeBinding && !commentOnSeparator &&
+        const compact = pipeBody && kind(binding) === "LetExpr" && !commentBeforeBinding && !commentOnSeparator &&
             this.compactPipeParts(body) && !this.subtreeHasComment(body) && !this.hasComment(arrow)
             ? this.forkPrinter().compactPipeDoc(body) : undefined;
         const d = this.print(this.ls(body));
