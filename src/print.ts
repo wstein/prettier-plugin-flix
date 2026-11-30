@@ -1460,6 +1460,30 @@ export class Printer {
         return root ? expanded : conditionalGroup([expanded, this.forkPrinter().print(n)]);
     }
 
+    private pipeArrowComment(n: Node): TerminalNode | undefined {
+        const parts = this.compactPipeParts(n);
+        if (!parts) return;
+        const info = this.info(parts.arrow);
+        if (!info || info.lead.length !== 0 || info.trail.length !== 1 ||
+            !info.trail[0].isLine || info.trail[0].isDoc) return;
+        const otherComments = (node: Node): boolean => isTerm(node)
+            ? node !== parts.arrow && this.hasComment(node)
+            : kids(node).some(otherComments);
+        return otherComments(n) ? undefined : parts.arrow;
+    }
+
+    private pipeArrowCommentDoc(n: Node, split: boolean): Doc {
+        const p = this.compactPipeParts(n)!;
+        const comment = this.info(p.arrow)!.trail[0];
+        const step: Doc = [this.print(p.op), " ", this.print(p.callee), this.tok(p.open),
+            this.print(p.params), " ", this.tokCore(p.arrow), LINE_COMMENT_GAP, this.commentText(comment),
+            indent([hardline, this.print(this.ls(p.body))]), this.tok(p.close)];
+        // The split alternative starts with a hardline, so its fit check stops
+        // before the callback head. Fit that head separately on the next line.
+        const fallbackStep: Doc = [this.print(p.op), " ", this.forkPrinter().print(kids(n)[2])];
+        return [this.print(p.left), split ? indent([hardline, conditionalGroup([step, fallbackStep])]) : [" ", step]];
+    }
+
     /** Places `body` after `arrow`: hugged on the arrow's line when it spans lines, else wrapped. */
     private placeBody(body: Node, arrow: TerminalNode): Doc {
         const f = firstTerm(body);
@@ -1476,6 +1500,18 @@ export class Printer {
         // A comment before `let` may move from the preceding token to `let` on
         // the second pass. Keep the ordinary layout when it attaches to `let`.
         const commentBeforeBinding = bindingStart && this.hasComment(bindingStart);
+        // A trailing comment on the call can attach to its semicolon after printing.
+        const separator = l && nextTerm(l);
+        const commentOnSeparator = separator && this.hasComment(separator);
+        const arrowComment = kind(binding) === "LetExpr" && !commentBeforeBinding && !commentOnSeparator && !this.hasComment(arrow)
+            ? this.pipeArrowComment(body) : undefined;
+        if (arrowComment) {
+            const inline = this.forkPrinter().pipeArrowCommentDoc(body, false);
+            const split = this.forkPrinter().pipeArrowCommentDoc(body, true);
+            const fallback = this.print(this.ls(body));
+            return conditionalGroup([[this.after(arrow, " ", true), inline],
+                [this.after(arrow, " ", true), split], indent([this.after(arrow, line), fallback])]);
+        }
         const compact = kind(binding) === "LetExpr" && !commentBeforeBinding &&
             this.compactPipeParts(body) && !this.subtreeHasComment(body) && !this.hasComment(arrow)
             ? this.forkPrinter().compactPipeDoc(body) : undefined;

@@ -274,8 +274,10 @@ pipeline, the input expression comes first and each step starts on its own line
 with its operator. Operators in the same chain align even when a step has
 multiline arguments. A `let` binding with a single pipeline callback may keep
 the pipeline and callback head on the binding line, breaking after the arrow.
-Nested callbacks follow the same layout when their heads fit. Comments and
-narrow widths use the ordinary pipeline layout.
+Nested callbacks follow the same layout when their heads fit. A line comment
+on the callback arrow stays with it when the whole line fits; otherwise the
+pipeline step moves to the next line. Other comments and narrow widths use the
+ordinary pipeline layout.
 [Callback fixture](../test/fixtures/expressions/compact-pipe-lambda.md)
 
 F# also starts each wrapped step with `|>`. Flix indents the steps one level

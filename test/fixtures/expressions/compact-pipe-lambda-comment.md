@@ -14,11 +14,16 @@ def f() = { let x = a |> f(x -> // comment
 
 ```flix
 def f() = {
-    let x = a
-        |> f(
-            x ->  // comment
-                g(x)
-        );
+    let x = a |> f(x ->  // comment
+        g(x));
+    x
+}
+```
+
+```flix printWidth=80
+def f() = {
+    let x = a |> f(x ->  // comment
+        g(x));
     x
 }
 ```
