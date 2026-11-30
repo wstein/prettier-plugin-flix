@@ -579,7 +579,16 @@ export class Printer {
             if (args.length !== 2 || !args.every(isTerm)) return;
             const targetWidth = this.inlineWidth(cs[0], null, "record");
             if (targetWidth === undefined) return;
-            const printed = this.forkPrinter().print(cs[1]);
+            const measurePrinter = this.forkPrinter();
+            const close = args[1] as TerminalNode;
+            const closeInfo = this.info(close);
+            if (close === rowEnd && closeInfo?.trail.length) {
+                // A row-end comment may move from the call to the following comma.
+                // Its width is outside the code columns on both formatting passes.
+                measurePrinter.root = { ...this.root, info: new Map(this.root.info) };
+                measurePrinter.root.info.set(close.symbol.tokenIndex, { ...closeInfo, trail: [] });
+            }
+            const printed = measurePrinter.print(cs[1]);
             const { formatted } = doc.printer.printDocToString(printed, {
                 printWidth: this.printWidth, tabWidth: this.tabWidth,
             });
