@@ -1,6 +1,7 @@
 ---
+compiler: { stubs: [channel-wait] }
 title: "Fit a match signature with an own-line comment after an access dot"
-description: "The comment already breaks the line after the dot. A space before that break must not change whether the effect set fits beside the match expression."
+description: "A comment touches the method dot so Flix reads it as an access. The following own-line comment stays before the method name at both widths."
 group: "Calls and function signatures"
 options: { printWidth: 40 }
 ---
@@ -9,10 +10,11 @@ options: { printWidth: 40 }
 
 ```flix
 mod Demo {
-    def wait(c: Chan, d: Deadline): Unit \ { Chan, NonDet } = match some.
+    @CompileTest
+    def wait(c: Port, some: String): Unit \ { Chan, NonDet } = match some./* text */
         // own
-        long(argumentOne, argumentTwo) {
-        case _ => ()
+        substring(0, 1) {
+        case _ => Channel.recv(c)
     }
 }
 ```
@@ -21,22 +23,36 @@ mod Demo {
 
 ```flix
 mod Demo {
-    def wait(c: Chan, d: Deadline): Unit
-        \ { Chan, NonDet } = match some.
-    // own
-    long(argumentOne, argumentTwo) {
-        case _ => ()
+    @CompileTest
+    def wait(
+        c: Port,
+        some: String
+    ): Unit \ {
+        Chan,
+        NonDet
+    } = match some./* text */
+
+        // own
+        substring(0, 1) {
+        case _ => Channel.recv(c)
     }
 }
 ```
 
 ```flix printWidth=41
 mod Demo {
-    def wait(c: Chan, d: Deadline): Unit
-        \ { Chan, NonDet } = match some.
-    // own
-    long(argumentOne, argumentTwo) {
-        case _ => ()
+    @CompileTest
+    def wait(
+        c: Port,
+        some: String
+    ): Unit \ {
+        Chan,
+        NonDet
+    } = match some./* text */
+
+        // own
+        substring(0, 1) {
+        case _ => Channel.recv(c)
     }
 }
 ```
