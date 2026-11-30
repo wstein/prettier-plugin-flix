@@ -1464,8 +1464,10 @@ export class Printer {
         const parts = this.compactPipeParts(n);
         if (!parts) return;
         const info = this.info(parts.arrow);
-        if (!info || info.lead.length !== 0 || info.trail.length !== 1 ||
-            !info.trail[0].isLine || info.trail[0].isDoc) return;
+        if (!info || info.trail.length !== 1 || !info.trail[0].isLine || info.trail[0].isDoc) return;
+        // One inline block comment in the parameter head stays before the arrow.
+        const leading = info.lead;
+        if (leading.length > 0 && (leading.length !== 1 || leading[0].nl !== 0 || leading[0].text.includes("\n"))) return;
         const otherComments = (node: Node): boolean => isTerm(node)
             ? node !== parts.arrow && this.hasComment(node)
             : kids(node).some(otherComments);
@@ -1512,7 +1514,7 @@ export class Printer {
             return conditionalGroup([[this.after(arrow, " ", true), inline],
                 [this.after(arrow, " ", true), split], indent([this.after(arrow, line), fallback])]);
         }
-        const compact = kind(binding) === "LetExpr" && !commentBeforeBinding &&
+        const compact = kind(binding) === "LetExpr" && !commentBeforeBinding && !commentOnSeparator &&
             this.compactPipeParts(body) && !this.subtreeHasComment(body) && !this.hasComment(arrow)
             ? this.forkPrinter().compactPipeDoc(body) : undefined;
         const d = this.print(this.ls(body));
