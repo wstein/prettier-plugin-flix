@@ -1,5 +1,5 @@
 ---
-title: Keep a pipeline arrow block comment in ordinary layout
+title: Keep a pipeline arrow block comment with a fitting head
 options: { printWidth: 100 }
 ---
 
@@ -14,11 +14,18 @@ def f() = { let x = a |> f(x -> /* note */
 
 ```flix
 def f() = {
-    let x = a
-        |> f(
-            x -> /* note */
-                g(x)
-        );
+    let x = a |> f(x -> /* note */
+        g(x)
+    );
+    x
+}
+```
+
+```flix printWidth=80
+def f() = {
+    let x = a |> f(x -> /* note */
+        g(x)
+    );
     x
 }
 ```

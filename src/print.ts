@@ -1531,7 +1531,10 @@ export class Printer {
         const parts = this.compactPipeParts(n);
         if (!parts) return;
         const info = this.info(parts.arrow);
-        if (!info || info.trail.length !== 1 || !info.trail[0].isLine) return;
+        if (!info || info.trail.length !== 1) return;
+        const comment = info.trail[0];
+        // A block comment is eligible only when its body already starts on the next line.
+        if (!comment.isLine && (comment.nlNext === 0 || comment.text.includes("\n"))) return;
         // One inline block comment in the parameter head stays before the arrow.
         const leading = info.lead;
         if (info.trail[0].isDoc && leading.length > 0) return;
@@ -1546,8 +1549,8 @@ export class Printer {
         const p = this.compactPipeParts(n)!;
         const comment = this.info(p.arrow)!.trail[0];
         const step: Doc = [this.print(p.op), " ", this.print(p.callee), this.tok(p.open),
-            this.print(p.params), " ", this.tokCore(p.arrow), comment.isDoc ? " " : LINE_COMMENT_GAP, this.commentText(comment),
-            indent([hardline, this.print(this.ls(p.body))]), comment.isDoc ? hardline : "", this.tok(p.close)];
+            this.print(p.params), " ", this.tokCore(p.arrow), comment.isLine && !comment.isDoc ? LINE_COMMENT_GAP : " ", this.commentText(comment),
+            indent([hardline, this.print(this.ls(p.body))]), comment.isLine && !comment.isDoc ? "" : hardline, this.tok(p.close)];
         // The split alternative starts with a hardline, so its fit check stops
         // before the callback head. Fit that head separately on the next line.
         const fallbackStep: Doc = [this.print(p.op), " ", this.forkPrinter().print(kids(n)[2])];
@@ -1563,7 +1566,7 @@ export class Printer {
             const text = doc.printer.printDocToString(value, { printWidth: 100000, tabWidth: this.tabWidth }).formatted;
             return text.includes("\n") ? undefined : util.getStringWidth(text);
         };
-        const lambda = render([fork.print(p.params), " ", fork.tokCore(p.arrow), comment.isDoc ? " " : LINE_COMMENT_GAP, fork.commentText(comment)]);
+        const lambda = render([fork.print(p.params), " ", fork.tokCore(p.arrow), comment.isLine && !comment.isDoc ? LINE_COMMENT_GAP : " ", fork.commentText(comment)]);
         const call = render([fork.print(p.op), " ", fork.print(p.callee), fork.tok(p.open)]);
         return lambda === undefined || call === undefined ? undefined : { step: call + lambda, lambda };
     }
@@ -1591,8 +1594,8 @@ export class Printer {
         const p = this.compactPipeParts(n)!;
         const comment = this.info(p.arrow)!.trail[0];
         return [this.print(p.left), " ", this.print(p.op), " ", this.print(p.callee), this.tok(p.open),
-            indent([hardline, this.print(p.params), " ", this.tokCore(p.arrow), comment.isDoc ? " " : LINE_COMMENT_GAP, this.commentText(comment),
-                indent([hardline, this.print(this.ls(p.body))])]), comment.isDoc ? hardline : "", this.tok(p.close)];
+            indent([hardline, this.print(p.params), " ", this.tokCore(p.arrow), comment.isLine && !comment.isDoc ? LINE_COMMENT_GAP : " ", this.commentText(comment),
+                indent([hardline, this.print(this.ls(p.body))])]), comment.isLine && !comment.isDoc ? "" : hardline, this.tok(p.close)];
     }
 
     /** Places `body` after `arrow`: hugged on the arrow's line when it spans lines, else wrapped. */
