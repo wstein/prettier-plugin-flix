@@ -572,7 +572,7 @@ export class Printer {
         }
         if (extra === "record" && kind(n) === "ApplyExpr" && cs.length === 2 && kind(cs[1]) === "ArgumentList") {
             const args = kids(cs[1]);
-            if (args.length !== 2 || !args.every((arg) => isTerm(arg) && !this.hasComment(arg, arg === rowEnd))) return;
+            if (!args.every((arg) => isTerm(arg) && !this.hasComment(arg, arg === rowEnd))) return;
             const targetWidth = this.inlineWidth(cs[0], null, "record");
             if (targetWidth !== undefined) return targetWidth + 2;
             return;
