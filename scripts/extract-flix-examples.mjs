@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
-import ts from "typescript";
+import { parse } from "@babel/parser";
 
 const exec = promisify(execFile);
 const bookRepo = "https://github.com/flix/book";
@@ -65,19 +65,17 @@ export function markdownBlocks(text, fallbackHeading) {
 function templateConstants(files, root) {
     const constants = new Map();
     for (const [file, text, offset] of files) {
-        const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-        for (const statement of source.statements.filter(ts.isVariableStatement)) {
-            for (const declaration of statement.declarationList.declarations) {
-                const value = declaration.initializer;
-                if (!ts.isIdentifier(declaration.name) || !value) continue;
-                if (ts.isNoSubstitutionTemplateLiteral(value) || ts.isTemplateExpression(value)) {
-                    const name = declaration.name.text;
-                    constants.set(name, {
-                        code: ts.isNoSubstitutionTemplateLiteral(value) ? value.text : undefined,
-                        file: sourcePath(root, file),
-                        line: source.getLineAndCharacterOfPosition(value.getStart(source)).line + offset + 1,
-                    });
-                }
+        const { program } = parse(text, { sourceType: "module", sourceFilename: file, plugins: ["typescript"] });
+        for (const statement of program.body) {
+            const variables = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement;
+            if (variables?.type !== "VariableDeclaration") continue;
+            for (const { id, init } of variables.declarations) {
+                if (id.type !== "Identifier" || init?.type !== "TemplateLiteral") continue;
+                constants.set(id.name, {
+                    code: init.expressions.length === 0 ? init.quasis[0].value.cooked : undefined,
+                    file: sourcePath(root, file),
+                    line: init.loc.start.line + offset,
+                });
             }
         }
     }

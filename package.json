@@ -50,6 +50,7 @@
     "antlr4ng": "3.0.16"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.15",
     "@codemirror/commands": "6.11.2",
     "@codemirror/language": "6.13.1",
     "@codemirror/merge": "6.13.0",

@@ -40,7 +40,7 @@ test("inventories Markdown, exported JS templates and inline Astro templates wit
             'throw new Error("must never run");\nexport const testExample = `def f(): String = "\\${n}\\\\n"`;\n' +
             'export const testOutput = `This is plain output.`;'],
         [website, "src/pages/index.astro", '<Feature code={testExample} /><PlainSnippet code={testOutput} />'],
-        [website, "src/pages/get-started.astro", "---\nconst localExample = `def g(): Int32 = 42`;\n---\n<CodeSnippet code={localExample} />"],
+        [website, "src/pages/get-started.astro", "---\nconst localExample: string = `def g(): Int32 = 42`;\n---\n<CodeSnippet code={localExample} />"],
     ];
     for (const [root, file, source] of sources) {
         const path = join(root, file);
