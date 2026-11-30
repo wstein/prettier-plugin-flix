@@ -55,7 +55,9 @@ test("TypeScript consumers can import the plugin and format both Flix pins from 
             join(consumerDir, "consumer.ts"),
             [
                 'import type { Plugin } from "prettier";',
-                'import plugin, { defaultOptions, recoverFormatting } from "prettier-plugin-flix";',
+                'import plugin, { defaultOptions, recoverFormatting, type FlixGrammarId } from "prettier-plugin-flix";',
+                'const grammar81: FlixGrammarId = "flix-0.81.0";',
+                'void grammar81;',
                 "",
                 "const registered: Plugin = plugin;",
                 "void registered;",
