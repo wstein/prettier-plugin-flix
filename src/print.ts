@@ -393,7 +393,7 @@ export class Printer {
         if (tb === this.L.LBRACE && this.HASH_COLLECTIONS.has(ta)) return "";
         if ((tb === this.L.LPAREN || tb === this.L.LBRACK) && this.callLike(a)) return "";
         if (parentKind === "SignExpr" && (ta === this.L.PLUS || ta === this.L.MINUS)) return "";
-        if (parentKind === "UnaryType" && ta === this.L.TILDE) return "";
+        if ((parentKind === "UnaryType" || parentKind === "OperationUnaryType") && ta === this.L.TILDE) return "";
         if (parentKind === "InfixCallExpr") {
             if (ta === this.L.BACKTICK) return this.isOpeningBacktick(a) ? "" : " ";
             if (tb === this.L.BACKTICK) return this.isOpeningBacktick(b) ? " " : "";
@@ -1599,10 +1599,10 @@ export class Printer {
         const type = withoutTypeWrapper(typeAndEffect[0]);
         const clauses = children.slice(typeIndex + 1);
         let arrowTail: Node = type;
-        while (kind(arrowTail) === "ArrowType") {
+        while (kind(arrowTail) === "ArrowType" || kind(arrowTail) === "OperationArrowType") {
             arrowTail = withoutTypeWrapper(kids(arrowTail)[2]);
         }
-        const arrowEffect = kind(arrowTail) === "TypeAndEffect" && kids(arrowTail).length > 1;
+        const arrowEffect = (kind(arrowTail) === "TypeAndEffect" || kind(arrowTail) === "OperationTypeResult") && kids(arrowTail).length > 1;
         const hasEffect = typeAndEffect.length > 1 || kind(type) === "EffectAnnotatedType" || arrowEffect;
         if (!hasEffect && clauses.length === 0 && kind(type) !== "ApplyType" && kind(type) !== "OperationApplyType") return this.seq(children, parentKind);
         const first = firstTerm(n)!;
@@ -1640,7 +1640,7 @@ export class Printer {
             // Only a chain of two or more arrows moves; a single arrow keeps the layout
             // of the ordinary signature wrap. Arrows nest to the right: `a -> (b -> c)`.
             let arrows = 0;
-            for (let type: Node = result; kind(type) === "ArrowType"; type = withoutTypeWrapper(kids(type as ParserRuleContext)[2])) arrows++;
+            for (let type: Node = result; kind(type) === "ArrowType" || kind(type) === "OperationArrowType"; type = withoutTypeWrapper(kids(type as ParserRuleContext)[2])) arrows++;
             if (arrows < 2) return null;
             // A chain always has a clause or an effect after it; the bare chain returns early.
             const more = join(" ", parts.slice(1));
@@ -1751,7 +1751,7 @@ export class Printer {
             previousArrow = nextArrow;
             rest = withoutTypeWrapper(remaining);
         }
-        if (omitFinalEffect && kind(rest) === "TypeAndEffect" && kids(rest).length > 1) rest = kids(rest)[0];
+        if (omitFinalEffect && (kind(rest) === "TypeAndEffect" || kind(rest) === "OperationTypeResult") && kids(rest).length > 1) rest = kids(rest)[0];
         continuation.push(indent([this.after(lastTerm(previousArrow), line), this.print(this.ls(rest))]));
         // `placeBody` keeps a type that a comment breaks on the line of its `=`.
         const previous = firstToken === null ? null : prevTerm(firstToken);
