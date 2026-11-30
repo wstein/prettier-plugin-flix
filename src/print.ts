@@ -1438,6 +1438,28 @@ export class Printer {
         ]);
     }
 
+    private compactPipeParts(n: Node): { left: Node; op: TerminalNode; callee: Node; open: TerminalNode; params: Node; arrow: TerminalNode; body: Node; close: TerminalNode } | undefined {
+        const [left, op, call] = kids(n);
+        if (!call || !isTerm(op) || !["|>", "!>"].includes(this.src(op)) || kind(call) !== "ApplyExpr") return;
+        // ApplyExpr and ArgumentList have fixed children in the grammar.
+        const [callee, args] = kids(call);
+        const argumentList = kids(args);
+        if (argumentList.length !== 3) return;
+        const [open, arg, close] = argumentList;
+        const [lambda, ...other] = kids(arg);
+        if (other.length || kind(lambda) !== "LambdaExpr") return;
+        const [params, arrow, body] = kids(lambda);
+        return { left, op, callee, open: open as TerminalNode, params, arrow: arrow as TerminalNode, body, close: close as TerminalNode };
+    }
+
+    private compactPipeDoc(n: Node, root = true): Doc {
+        const p = this.compactPipeParts(n)!;
+        const body = this.compactPipeParts(p.body) ? this.compactPipeDoc(p.body, false) : this.print(this.ls(p.body));
+        const expanded: Doc = [this.print(p.left), " ", this.print(p.op), " ", this.print(p.callee),
+            this.tok(p.open), this.print(p.params), " ", this.tok(p.arrow), indent([hardline, body]), this.tok(p.close)];
+        return root ? expanded : conditionalGroup([expanded, this.forkPrinter().print(n)]);
+    }
+
     /** Places `body` after `arrow`: hugged on the arrow's line when it spans lines, else wrapped. */
     private placeBody(body: Node, arrow: TerminalNode): Doc {
         const f = firstTerm(body);
@@ -1449,7 +1471,11 @@ export class Printer {
             !this.hasLineTrail(arrow) && f && !this.hasComment(f, true)) {
             return this.printParYield(body as ParserRuleContext, true);
         }
+        const compact = kind(arrow.parent as Node) === "LetExpr" &&
+            this.compactPipeParts(body) && !this.subtreeHasComment(body) && !this.hasComment(arrow)
+            ? this.forkPrinter().compactPipeDoc(body) : undefined;
         const d = this.print(this.ls(body));
+        if (compact) return conditionalGroup([[this.after(arrow, " ", true), d], [" ", compact], indent([this.after(arrow, line), d])]);
         if (sameLine && willBreak(d)) return [this.after(arrow, " ", true), d];
         return group(indent([this.after(arrow, line), d]));
     }
