@@ -17,7 +17,7 @@ const kids = (n: Node): Node[] => (isTerm(n) ? [] : ((n.children ?? []) as Node[
 
 /** Flix 0.80 places types without a kind ascription inside a single-child rule. */
 const withoutTypeWrapper = (n: Node): Node => {
-    while ((kind(n) === "UnascribedType" || kind(n) === "TypeAndEffect") && kids(n).length === 1) n = kids(n)[0];
+    while (["UnascribedType", "TypeAndEffect", "OperationPlainType", "OperationTypeResult"].includes(kind(n)) && kids(n).length === 1) n = kids(n)[0];
     return n;
 };
 
@@ -964,6 +964,7 @@ export class Printer {
         switch (k) {
             case "CompilationUnit": return this.printUnit(n);
             case "ArrowType": return this.printArrowType(n);
+            case "OperationArrowType": return this.printArrowType(n);
             case "Statement": return this.printStatement(n);
             case "UseExpr": return this.printUseExpr(n);
             case "Block": return this.printBlock(n);
@@ -1741,7 +1742,7 @@ export class Printer {
         let rest = withoutTypeWrapper(result);
         // Flix associates arrow types to the right. Parenthesized types and
         // effect annotations keep their own layout.
-        while (kind(rest) === "ArrowType") {
+        while (kind(rest) === "ArrowType" || kind(rest) === "OperationArrowType") {
             const [parameter, nextArrow, remaining] = kids(rest);
             continuation.push(
                 this.after(lastTerm(previousArrow), line),
