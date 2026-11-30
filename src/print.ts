@@ -1592,7 +1592,7 @@ export class Printer {
         huggedBodyTrailer = 0,
     ): Doc {
         const parentKind = kind(n);
-        const typeIndex = children.findIndex((child) => kind(child) === "TypeAndEffect");
+        const typeIndex = children.findIndex((child) => kind(child) === "TypeAndEffect" || kind(child) === "OperationPlainType");
         if (this.flat > 0 || typeIndex < 0) return this.seq(children, parentKind);
         const typeAndEffect = kids(children[typeIndex]);
         const type = withoutTypeWrapper(typeAndEffect[0]);
@@ -1608,7 +1608,7 @@ export class Printer {
         }
         const arrowEffect = arrowParts.length > 0 && kind(arrowTail) === "TypeAndEffect" && kids(arrowTail).length > 1;
         const hasEffect = typeAndEffect.length > 1 || kind(type) === "EffectAnnotatedType" || arrowEffect;
-        if (!hasEffect && clauses.length === 0 && kind(type) !== "ApplyType") return this.seq(children, parentKind);
+        if (!hasEffect && clauses.length === 0 && kind(type) !== "ApplyType" && kind(type) !== "OperationApplyType") return this.seq(children, parentKind);
         const first = firstTerm(n)!;
         const last = lastTerm(children[children.length - 1])!;
         for (let index = first.symbol.tokenIndex; index <= last.symbol.tokenIndex; index++) {
