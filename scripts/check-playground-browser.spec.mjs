@@ -418,7 +418,7 @@ for (const embedded of [false, true]) {
         await input.fill(source);
         await width.fill("40");
         await expect(status).toHaveText("");
-        await expect(preview).toContainText("let v0");
+        await expect(preview).toContainText("def many(): Int32 =");
         const metrics = (element) => element.evaluate((content) => {
             const scroller = content.closest(".cm-scroller");
             return { top: scroller.scrollTop, max: scroller.scrollHeight - scroller.clientHeight, left: scroller.scrollLeft };
@@ -437,6 +437,9 @@ for (const embedded of [false, true]) {
             content.closest(".cm-scroller").scrollTop = padding + lineIndex * line.getBoundingClientRect().height + 2;
         }, index);
         await expect.poll(async () => (await metrics(preview)).max - (await metrics(input)).max).toBeGreaterThan(0);
+        await scroll(input, "top");
+        await expect.poll(async () => (await metrics(input)).top).toBe(0);
+        await expect.poll(async () => (await metrics(preview)).top).toBe(0);
         await scroll(input, "bottom");
         await expect.poll(async () => { const m = await metrics(preview); return Math.abs(m.max - m.top); }).toBeLessThan(2);
         await scroll(preview, "top");
