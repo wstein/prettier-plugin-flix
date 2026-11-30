@@ -572,10 +572,15 @@ export class Printer {
         }
         if (extra === "record" && kind(n) === "ApplyExpr" && cs.length === 2 && kind(cs[1]) === "ArgumentList") {
             const args = kids(cs[1]);
-            if (!args.every((arg) => isTerm(arg) && !this.hasComment(arg, arg === rowEnd))) return;
+            if (args.length !== 2 || !args.every(isTerm)) return;
             const targetWidth = this.inlineWidth(cs[0], null, "record");
-            if (targetWidth !== undefined) return targetWidth + 2;
-            return;
+            if (targetWidth === undefined) return;
+            const printed = this.forkPrinter().print(cs[1]);
+            const { formatted } = doc.printer.printDocToString(printed, {
+                printWidth: this.printWidth, tabWidth: this.tabWidth,
+            });
+            if (/[\r\n]/.test(formatted)) return;
+            return targetWidth + util.getStringWidth(formatted);
         }
         if (kind(n) !== "PlainString" || !cs.every((t) => isTerm(t) && !this.hasComment(t, t === rowEnd, t === rowStart))) return;
         const spelling = (cs as TerminalNode[]).map((t) => this.src(t)).join("");
