@@ -71,7 +71,8 @@ def rhs1(): Int32 = 0
 def rhs2(): Int32 = 0
 def other(): Int32 = 0
 def first(): Int32 = 0
-def handle(x: a): a = x
+/// Not named `handle` — align-handler-clauses.md defines its own `def handle`.
+def handleValue(x: a): a = x
 def success(): Bool = true
 def fail(): Bool = false
 def sub(x: Int32, y: Int32): Int32 = x - y
@@ -91,7 +92,7 @@ pub type alias FileStat = Unit
 pub enum Deadline { case Deadline }
 pub enum Shuffle { case Shuffle }
 pub enum Network { case Network }
-pub enum Canvas { case Canvas }
+/// `Canvas` is an effect in handler fixtures (not an enum).
 pub enum Admin { case Admin }
 pub enum BoolExp { case BoolExp }
 pub enum B { case B(Int32) }
@@ -122,5 +123,25 @@ pub enum Expr {
 
 eff Ask { def ask(): String }
 eff Tell { def tell(x: String): Unit }
+/// Drawing ops used by `runWithNoOp` / align-commented-rows handlers.
+eff Canvas {
+    def clear(c: Int32): Unit
+    def fill(c: Int32): Unit
+    def fillAlpha(c: Int32, a: Int32): Unit
+    def rect(x: Int32, y: Int32, w: Int32, h: Int32): Unit
+    def ellipse(x: Int32, y: Int32, w: Int32, h: Int32): Unit
+    def text(s: String, x: Int32, y: Int32): Unit
+    def textSize(px: Int32): Unit
+    def dimensions(): (Int32, Int32)
+}
+/// Second, disjoint op set in align-handler-clauses `def handle` (audit renames).
+eff CanvasAlign {
+    def short(): Unit
+    def longer(x: Int32): Int32
+    def a(): Unit
+    def entry(): Unit
+    def byName(): Unit
+    def wideName(): Unit
+}
 eff CanvasEff { def draw(): Unit }
 eff FilePermissionEff { def check(): Unit }
