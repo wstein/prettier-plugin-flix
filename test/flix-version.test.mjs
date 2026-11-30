@@ -204,3 +204,9 @@ test("Flix 0.81 preserves operation arrow effects and kind ascriptions", async (
         assert.equal(await fmt(output, { flixVersion: "0.81.0" }), output);
     }
 });
+
+test("Flix 0.81 wraps an operation return type at the signature boundary", async () => {
+    const source = "eff Process { def waitForTimeout(ph: ProcessHandle, time: Int64, tUnit: TimeUnit): Result[IoError, Bool] }\n";
+    const expected = "eff Process {\n    def waitForTimeout(ph: ProcessHandle, time: Int64, tUnit: TimeUnit):\n        Result[IoError, Bool]\n}\n";
+    assert.equal(await fmt(source, { flixVersion: "0.81.0", printWidth: 80 }), expected);
+});
