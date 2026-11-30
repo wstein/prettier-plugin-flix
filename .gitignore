@@ -10,3 +10,8 @@ lib/
 src/*.res.mjs
 /test-results/
 /coverage.lcov
+# Flix audit crash dumps and local report dumps
+/crash_report_*.txt
+/output.txt
+/output2.txt
+/output2min.txt
