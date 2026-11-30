@@ -12,6 +12,7 @@ import {
     REGRESSION_WIDTHS,
     SITE_WIDTHS,
     checkFormat,
+    compareRegressionInput,
     collectIdempotenceOutcomes,
     describeNotRun,
     isPrivateOwnedDir,
@@ -76,7 +77,7 @@ Options
 
 Build first with npm run build: the sweeps run the plugin in dist/. Every command prints its run time.`;
 
-const format = (text, width) => prettierFormat(text, { parser: "flix", plugins: [plugin], printWidth: width });
+const format = (text, width, flixVersion) => prettierFormat(text, { parser: "flix", plugins: [plugin], printWidth: width, ...(flixVersion ? { flixVersion } : {}) });
 
 function gitRevision() {
     try {
@@ -237,23 +238,15 @@ async function regression(o) {
     const widths = parseWidths(o.widths, REGRESSION_WIDTHS);
     const { dir, sha } = buildBase(o.base);
     const basePlugin = (await import(pathToFileURL(join(dir, "dist", "index.js")).href)).default;
-    const baseFormat = (text, width) => prettierFormat(text, { parser: "flix", plugins: [basePlugin], printWidth: width });
+    const baseFormat = (text, width, flixVersion) => prettierFormat(text, { parser: "flix", plugins: [basePlugin], printWidth: width, ...(flixVersion ? { flixVersion } : {}) });
     const inputs = gatherInputs(o);
-    const safe = async (f, text, width) => {
-        try {
-            return await f(text, width);
-        } catch (e) {
-            return `THROW ${String(e.message).split("\n")[0]}\n`;
-        }
-    };
     const diffs = [];
     const cases = [];
     let runs = 0;
     for (const input of inputs) {
         for (const width of widths) {
             runs++;
-            const a = await safe(baseFormat, input.source, width);
-            const b = await safe(format, input.source, width);
+            const [a, b] = await compareRegressionInput(baseFormat, format, input, width);
             if (a !== b) {
                 const hunks = lineDiff(a, b);
                 diffs.push({ file: input.name, width, hunks });

@@ -42,7 +42,7 @@ export function loadInputs(paths, { base = process.cwd(), fixtures = true } = {}
             const name = rel.startsWith("..") ? relative(dirname(resolve(path)), resolve(file)).split("\\").join("/") : rel;
             if (file.endsWith(".md")) {
                 const fx = loadFixture(file);
-                if (fx.meta.status !== "error") inputs.push({ name, source: fx.input.code });
+                if (fx.meta.status !== "error") inputs.push({ name, source: fx.input.code, ...(fx.meta.options?.flixVersion ? { flixVersion: fx.meta.options.flixVersion } : {}) });
             } else {
                 inputs.push({ name, source: readFileSync(file, "utf8") });
             }
@@ -57,9 +57,21 @@ export function repoInputs(testDir) {
     for (const f of readdirSync(testDir).filter((f) => f.endsWith(".flix")).sort()) inputs.push({ name: f, source: readFileSync(join(testDir, f), "utf8") });
     for (const path of findFixtures(join(testDir, "fixtures"))) {
         const fx = loadFixture(path);
-        if (fx.meta.status !== "error") inputs.push({ name: relative(testDir, path).split("\\").join("/"), source: fx.input.code });
+        if (fx.meta.status !== "error") inputs.push({ name: relative(testDir, path).split("\\").join("/"), source: fx.input.code, ...(fx.meta.options?.flixVersion ? { flixVersion: fx.meta.options.flixVersion } : {}) });
     }
     return inputs;
+}
+
+/** Compare a single input with its selected grammar on both formatter versions. */
+export async function compareRegressionInput(baseFormat, headFormat, input, width) {
+    const safe = async (format) => {
+        try {
+            return await format(input.source, width, input.flixVersion);
+        } catch (e) {
+            return `THROW ${String(e.message).split("\n")[0]}\n`;
+        }
+    };
+    return [await safe(baseFormat), await safe(headFormat)];
 }
 
 /** Context of a failure for messages: the source around the inserted comment. */

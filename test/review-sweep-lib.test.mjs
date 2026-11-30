@@ -7,7 +7,27 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { COMMENT_FORMS, withCommentAt } from "./lib.mjs";
-import { checkFormat, checkSite, describeNotRun, isPrivateOwnedDir, knownPlan, lineDiff, listedNotRun, loadInputs, mergePlans, minimize, parseKnown, parsePositiveInt, parseSweepArgs, parseWidths, planSites, reconcile, renderHunks, requireInputs, runSitePlan, selectShard, sitesExitCode } from "../scripts/review-sweep-lib.mjs";
+import { checkFormat, checkSite, compareRegressionInput, describeNotRun, isPrivateOwnedDir, knownPlan, lineDiff, listedNotRun, loadInputs, mergePlans, minimize, parseKnown, parsePositiveInt, parseSweepArgs, parseWidths, planSites, reconcile, renderHunks, repoInputs, requireInputs, runSitePlan, selectShard, sitesExitCode } from "../scripts/review-sweep-lib.mjs";
+
+test("regression routes each fixture version to both formatters and retains real differences", async () => {
+    const calls = [];
+    const base = async (source, width, version) => { calls.push(["base", source, width, version]); return source; };
+    const head = async (source, width, version) => { calls.push(["head", source, width, version]); return source + "!"; };
+    const [a, b] = await compareRegressionInput(base, head, { source: "x", flixVersion: "0.80.0" }, 60);
+    assert.deepEqual(calls, [["base", "x", 60, "0.80.0"], ["head", "x", 60, "0.80.0"]]);
+    assert.notEqual(a, b);
+    calls.length = 0;
+    await compareRegressionInput(base, base, { source: "y" }, 80);
+    assert.deepEqual(calls, [["base", "y", 80, undefined], ["base", "y", 80, undefined]]);
+});
+
+test("loadInputs retains an explicit fixture grammar version", () => {
+    const path = new URL("./fixtures/declarations/signature-boundaries-flix-080.md", import.meta.url);
+    const [input] = loadInputs([path.pathname]);
+    assert.equal(input.flixVersion, "0.80.0");
+    const repoInput = repoInputs(new URL(".", import.meta.url).pathname).find((item) => item.name.endsWith("signature-boundaries-flix-080.md"));
+    assert.equal(repoInput.flixVersion, "0.80.0");
+});
 
 const src = "def f(): Int32 = a.b + 1\n";
 
