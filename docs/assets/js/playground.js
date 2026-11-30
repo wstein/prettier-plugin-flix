@@ -50,7 +50,7 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
     let previewRevision = 0;
     const initialOutput = saved ? saved.output : initial?.output;
     let preview = initialOutput === undefined ? undefined : {
-        source: saved?.input.doc ?? initial.source, output: initialOutput,
+        source: saved?.input.doc ?? initial.source, output: initialOutput, anchors: saved?.anchors,
     };
     let highlighter;
     let fixtures;
@@ -62,7 +62,7 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
     const output = createEditor(formatted, undefined, preview?.output);
     let previewSource = preview ? input.view.state.doc : undefined;
     const canSync = () => scrollToggle.checked && !formatted.hidden && preview && previewSource === input.view.state.doc;
-    const syncFromInput = linkEditorScroll(input.view, output.view, canSync, signal);
+    const syncFromInput = linkEditorScroll(input.view, output.view, canSync, signal, () => preview?.anchors);
     scrollToggle.addEventListener("change", syncFromInput, { signal });
     updateColumnGuides();
 
@@ -190,7 +190,7 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
             announceTakeOver = false;
         } else if (input.view.contentDOM.hasAttribute("aria-invalid")) input.markError();
         previewSource = input.view.state.doc;
-        preview = { source: previewSource.toString(), output: data.output, error: data.error };
+        preview = { source: previewSource.toString(), output: data.output, error: data.error, anchors: data.anchors };
         replaceCode(output.view, preview.output);
         // Remap after layout so Sync survives wrapping that changes the preview height.
         highlighter?.apply(output.view);
@@ -524,7 +524,8 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
         const selected = flixVersion?.value || playgroundDefaultFlixVersion;
         const bakedFor = initial.flixVersion ?? playgroundDefaultFlixVersion;
         if (preview && selected === bakedFor) syncPreviewActions();
-        else queuePreview();
+        // Baked previews do not include token positions; format once to obtain them.
+        queuePreview();
     }
     if (select) void loadExamples();
     highlighterPromise ??= createFlixHighlighter();
@@ -547,6 +548,7 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
         const saved = {
             input: input.saveState(),
             output: previewRevision === revision && !preview?.error ? preview?.output : undefined,
+            anchors: previewRevision === revision && !preview?.error ? preview?.anchors : undefined,
             scroll: [input, output].map(({ view }) => ({
                 top: view.scrollDOM.scrollTop, left: view.scrollDOM.scrollLeft, behavior: "instant",
             })),
