@@ -6,7 +6,7 @@ description: "The space or newline after a terminating dot keeps consecutive Dat
 ## Input
 
 ```flix
-def g(): #{Edge(Int32, Int32)} = #{Edge(1,2). Edge(2,3).}
+def g(): #{Edge(Int32, Int32)} = #{Edge(1,2). Edge(2,3). }
 ```
 
 ## Output

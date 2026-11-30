@@ -7,6 +7,7 @@ description: The return schema hangs when the last row fits with its tail and th
 
 ```flix
 mod Transit {
+    @CompileTest
     def withAncestors(): #{ ParentOf(String, String), AncestorOf(String, String) | veryLongRowVariableName } = #{
         AncestorOf(x, y) :- ParentOf(x, y).
     }
@@ -17,6 +18,7 @@ mod Transit {
 
 ```flix
 mod Transit {
+    @CompileTest
     def withAncestors(): #{
         ParentOf(String, String),
         AncestorOf(String, String) | veryLongRowVariableName
@@ -28,6 +30,7 @@ mod Transit {
 
 ```flix printWidth=86
 mod Transit {
+    @CompileTest
     def withAncestors(): #{
         ParentOf(String, String),
         AncestorOf(String, String) | veryLongRowVariableName
@@ -39,6 +42,7 @@ mod Transit {
 
 ```flix printWidth=59
 mod Transit {
+    @CompileTest
     def withAncestors(): #{
         ParentOf(String, String),
         AncestorOf(String, String)
