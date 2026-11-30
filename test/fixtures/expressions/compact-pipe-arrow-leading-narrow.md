@@ -23,11 +23,9 @@ def f() = {
 
 ```flix printWidth=40
 def f() = {
-    let missingValues = a
-        |> f(
-            x /* note */ ->  // comment1
-                g(x)
-        );
+    let missingValues = a |> f(
+        x /* note */ ->  // comment1
+            g(x));
     missingValues
 }
 ```

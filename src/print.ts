@@ -1464,9 +1464,10 @@ export class Printer {
         const parts = this.compactPipeParts(n);
         if (!parts) return;
         const info = this.info(parts.arrow);
-        if (!info || info.trail.length !== 1 || !info.trail[0].isLine || info.trail[0].isDoc) return;
+        if (!info || info.trail.length !== 1 || !info.trail[0].isLine) return;
         // One inline block comment in the parameter head stays before the arrow.
         const leading = info.lead;
+        if (info.trail[0].isDoc && leading.length > 0) return;
         if (leading.length > 0 && (leading.length !== 1 || leading[0].nl !== 0 || leading[0].text.includes("\n"))) return;
         const otherComments = (node: Node): boolean => isTerm(node)
             ? node !== parts.arrow && this.hasComment(node)
@@ -1478,12 +1479,53 @@ export class Printer {
         const p = this.compactPipeParts(n)!;
         const comment = this.info(p.arrow)!.trail[0];
         const step: Doc = [this.print(p.op), " ", this.print(p.callee), this.tok(p.open),
-            this.print(p.params), " ", this.tokCore(p.arrow), LINE_COMMENT_GAP, this.commentText(comment),
-            indent([hardline, this.print(this.ls(p.body))]), this.tok(p.close)];
+            this.print(p.params), " ", this.tokCore(p.arrow), comment.isDoc ? " " : LINE_COMMENT_GAP, this.commentText(comment),
+            indent([hardline, this.print(this.ls(p.body))]), comment.isDoc ? hardline : "", this.tok(p.close)];
         // The split alternative starts with a hardline, so its fit check stops
         // before the callback head. Fit that head separately on the next line.
         const fallbackStep: Doc = [this.print(p.op), " ", this.forkPrinter().print(kids(n)[2])];
         return [this.print(p.left), split ? indent([hardline, conditionalGroup([step, fallbackStep])]) : [" ", step]];
+    }
+
+    /** Widths of the split pipeline and lambda heads, including the printed arrow comment. */
+    private pipeCommentHeadWidths(n: Node): { step: number; lambda: number } | undefined {
+        const p = this.compactPipeParts(n)!;
+        const fork = this.forkPrinter();
+        const comment = fork.info(p.arrow)!.trail[0];
+        const render = (value: Doc): number | undefined => {
+            const text = doc.printer.printDocToString(value, { printWidth: 100000, tabWidth: this.tabWidth }).formatted;
+            return text.includes("\n") ? undefined : util.getStringWidth(text);
+        };
+        const lambda = render([fork.print(p.params), " ", fork.tokCore(p.arrow), comment.isDoc ? " " : LINE_COMMENT_GAP, fork.commentText(comment)]);
+        const call = render([fork.print(p.op), " ", fork.print(p.callee), fork.tok(p.open)]);
+        return lambda === undefined || call === undefined ? undefined : { step: call + lambda, lambda };
+    }
+
+    /** The body column through definition and nested if blocks, when structurally known. */
+    private definitionBlockIndent(binding: Node): number | undefined {
+        let child = binding;
+        let blocks = 0;
+        for (let parent = binding.parent as Node | null; parent; parent = parent.parent as Node | null) {
+            const k = kind(parent);
+            if (k === "DefDeclaration") {
+                return blocks > 0 ? this.declarationIndent(parent as ParserRuleContext) + blocks * this.tabWidth : undefined;
+            }
+            if (k === "Block") blocks++;
+            else if (k === "IfExpr") {
+                const children = kids(parent);
+                if (children[4] !== child && children[6] !== child) return;
+            } else if (!["Statement", "BlockPrimary", "PrimaryExpression"].includes(k)) return;
+            child = parent;
+        }
+        return;
+    }
+
+    private pipeCommentOpener(n: Node): Doc {
+        const p = this.compactPipeParts(n)!;
+        const comment = this.info(p.arrow)!.trail[0];
+        return [this.print(p.left), " ", this.print(p.op), " ", this.print(p.callee), this.tok(p.open),
+            indent([hardline, this.print(p.params), " ", this.tokCore(p.arrow), comment.isDoc ? " " : LINE_COMMENT_GAP, this.commentText(comment),
+                indent([hardline, this.print(this.ls(p.body))])]), comment.isDoc ? hardline : "", this.tok(p.close)];
     }
 
     /** Places `body` after `arrow`: hugged on the arrow's line when it spans lines, else wrapped. */
@@ -1511,7 +1553,14 @@ export class Printer {
             const inline = this.forkPrinter().pipeArrowCommentDoc(body, false);
             const split = this.forkPrinter().pipeArrowCommentDoc(body, true);
             const fallback = this.print(this.ls(body));
+            const bodyIndent = this.definitionBlockIndent(binding);
+            const widths = bodyIndent === undefined ? undefined : this.pipeCommentHeadWidths(body);
+            const needsOpener = widths !== undefined && bodyIndent !== undefined &&
+                bodyIndent + this.tabWidth + widths.step > this.printWidth &&
+                bodyIndent + this.tabWidth + widths.lambda <= this.printWidth;
+            const opener = needsOpener ? this.forkPrinter().pipeCommentOpener(body) : undefined;
             return conditionalGroup([[this.after(arrow, " ", true), inline],
+                ...(opener ? [[this.after(arrow, " ", true), opener]] : []),
                 [this.after(arrow, " ", true), split], indent([this.after(arrow, line), fallback])]);
         }
         const compact = kind(binding) === "LetExpr" && !commentBeforeBinding && !commentOnSeparator &&
