@@ -158,6 +158,10 @@ pre.shiki {
   gap: 0.25rem 1rem;
   margin-top: 0.65rem;
 }
+.code-sample .fixture-variant-caption--width {
+  display: flex;
+  justify-content: flex-end;
+}
 .fixture-variant-setting {
   grid-area: 1 / 1;
   justify-self: start;

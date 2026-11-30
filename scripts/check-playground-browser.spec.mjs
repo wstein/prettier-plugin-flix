@@ -156,32 +156,28 @@ test("inline search finds both documentation pages and still finds fixtures", as
     await expect(results).toBeHidden();
 });
 
-test("alternate output shows settings and handoff above the code", async ({ page }) => {
+test("width output names its columns and keeps the configured handoff", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(siteUrl + "declarations/#arrow-return-with-list");
     const fixture = page.locator("#arrow-return-with-list");
-    const summary = fixture.getByText("Alternate Prettier output 2", { exact: true });
+    const variant = fixture.locator("details").filter({ has: page.getByText("Output at 100 columns", { exact: true }) });
+    const summary = variant.locator("summary");
+    await expect(summary).toBeVisible();
     await summary.click();
-    const variant = fixture.locator("details").filter({ has: page.getByText("Alternate Prettier output 2", { exact: true }) });
+    await expect(variant).toHaveAttribute("open", "");
     const caption = variant.locator("figcaption");
-    const setting = caption.locator("code");
-    const description = caption.getByText("Same layout as at 80 columns.", { exact: true });
     const link = caption.getByRole("link", { name: "Open with these settings" });
     const code = variant.locator("pre");
-    await expect(setting).toHaveText("printWidth: 100");
-    await expect(description).toBeVisible();
+    await expect(caption.locator(".fixture-variant-setting")).toHaveCount(0);
+    await expect(caption.locator(".fixture-variant-description")).toHaveCount(0);
     await expect(link).toBeVisible();
-    const boxes = async () => Promise.all([caption, setting, description, link, code].map((item) => item.boundingBox()));
-    let [captionBox, settingBox, descriptionBox, linkBox, codeBox] = await boxes();
-    expect(Math.abs(linkBox.y - settingBox.y)).toBeLessThan(6);
+    const boxes = async () => Promise.all([caption, link, code].map((item) => item.boundingBox()));
+    let [captionBox, linkBox, codeBox] = await boxes();
     expect(Math.abs(captionBox.x + captionBox.width - linkBox.x - linkBox.width)).toBeLessThan(2);
-    expect(descriptionBox.y).toBeGreaterThan(linkBox.y);
     expect(codeBox.y).toBeGreaterThan(captionBox.y + captionBox.height);
 
     await page.setViewportSize({ width: 390, height: 844 });
-    [captionBox, settingBox, descriptionBox, linkBox, codeBox] = await boxes();
-    expect(descriptionBox.y).toBeGreaterThan(settingBox.y);
-    expect(linkBox.y).toBeGreaterThan(descriptionBox.y);
+    [captionBox, linkBox, codeBox] = await boxes();
     expect(codeBox.y).toBeGreaterThan(linkBox.y + linkBox.height);
     await link.click();
     await expect(page).toHaveURL(/playground\/\?.*variant=1/);
