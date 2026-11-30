@@ -114,11 +114,11 @@ async function main(argv) {
     const started = Date.now();
     const progress = () => {
         const elapsed = Math.floor((Date.now() - started) / 1000);
-        const group = values.group ?? "all";
-        const label = current ? ` · ${current.group} · ${current.file} ${current.section}` : "";
+        const group = current?.group.split("/").at(-1);
+        const label = group ? ` · ${group}` : "";
         const filled = total ? Math.floor(20 * completed / total) : 20;
         const bar = "[" + "#".repeat(filled) + "-".repeat(20 - filled) + "]";
-        const text = `Flix ${RELEASE} (${group}) ${bar} ${completed}/${total} · ${elapsed}s${label}`;
+        const text = `${bar} ${completed}/${total} · ${elapsed}s${label}`;
         process.stderr.write(process.stderr.isTTY ? "\r\x1b[2K" + text : text + "\n");
     };
     progress();
