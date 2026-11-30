@@ -557,9 +557,13 @@ export class Printer {
             return;
         }
         if (extra === "record" && kind(n) === "Qname") {
-            const widths = cs.map((child) => this.inlineWidth(child));
-            if (widths.every((width) => width !== undefined)) return widths.reduce<number>((sum, width) => sum + width!, 0);
-            return;
+            if (cs.some((child) => this.inlineWidth(child) === undefined)) return;
+            const printed = this.forkPrinter().print(n);
+            const { formatted } = doc.printer.printDocToString(printed, {
+                printWidth: this.printWidth, tabWidth: this.tabWidth,
+            });
+            if (/[\r\n]/.test(formatted)) return;
+            return util.getStringWidth(formatted);
         }
         if (extra === "record" && kind(n) === "RecordSelectExpr" && cs.length === 3) {
             const [base, hash, field] = cs;
