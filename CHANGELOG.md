@@ -4,6 +4,19 @@ User-facing changes to Prettier Plugin for Flix. Plugin releases have their own 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
+The compiler and standard-library release checks for Flix 0.81.0 are required before publication; Flix 0.79.0 and 0.80.0 remain selectable.
+
+### Compatibility
+
+- Select Flix 0.81.0 by default in the formatter, Playground, and catalog. The 0.81 grammar rejects enum parameters with cases and effectful operation declarations; use the compiler for complete diagnostics. ([commit](https://github.com/wstein/prettier-plugin-flix/commit/36a121c9f04c79c9d21ab480da9d531ae4ccd793), [commit](https://github.com/wstein/prettier-plugin-flix/commit/28396fbe8db7a3b3dba7b245f72b0882e232e5a4))
+
+### Fixes
+
+- Keep closing-comment gaps stable across repeated formatting. Existing files with these comments may reformat. ([commit](https://github.com/wstein/prettier-plugin-flix/commit/e044ae2670bae4c3e0a2e7f1ea19bad4653afe81))
+- Retry a failed Playground grammar load without terminating the worker. ([commit](https://github.com/wstein/prettier-plugin-flix/commit/4e43eafa6f6bdfa461a7dd5cf83c6d4bfcd1a7b5))
+
 ## [0.2.1] - 2026-11-25
 
 Tested with Flix 0.80.0 (compiler and standard library) and Prettier 3.10.1. Flix 0.79.0 is covered by grammar and formatting fixtures.

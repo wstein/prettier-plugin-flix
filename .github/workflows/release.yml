@@ -13,7 +13,7 @@ on:
       flix_tag:
         description: Exact Flix release tag for the standard-library compile gate.
         type: string
-        default: v0.80.0
+        default: v0.81.0
 
 permissions:
   contents: read
@@ -100,7 +100,7 @@ jobs:
         id: compiler
         env:
           GH_TOKEN: ${{ github.token }}
-          REQUESTED_TAG: ${{ inputs.flix_tag || 'v0.80.0' }}
+          REQUESTED_TAG: ${{ inputs.flix_tag || 'v0.81.0' }}
         run: |
           if [[ ! "$REQUESTED_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "Expected a Flix release tag such as v0.80.0." >&2
