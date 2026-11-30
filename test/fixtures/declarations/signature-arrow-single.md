@@ -11,7 +11,7 @@ options: { printWidth: 80 }
 pub def lift1X2(_f: t1 -> t2 -> t): String -> String with Order[t1], Order[t2], Order[t] =
     _ -> ""
 
-pub def lift2X1(_f: t1 -> t2 -> t3 -> t): Vector[String] -> Vector[String] with Order[t1], Order[t2], Order[t3], Order[t4] =
+pub def lift2X1(_f: t1 -> t2 -> t3 -> t4 -> t): Vector[String] -> Vector[String] with Order[t1], Order[t2], Order[t3], Order[t4] =
     _ -> Vector.empty()
 
 pub def effectOnly(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String] \ (ef - Logger) + Fs.FileWrite + Abort + Net.Http =
@@ -24,7 +24,7 @@ pub def paren2(_f: t1 -> t2 -> t): String -> (String -> String) with Order[t1], 
     _ -> _ -> ""
 
 pub def paren3(_f: t1 -> t2 -> t): (String -> String, String -> String) -> String with Order[t1], Order[t2], Order[t] =
-    _ -> ""
+    (_, _) -> ""
 pub def rec1(_f: t1 -> t2 -> t): {f = String -> String} -> String with Order[t1], Order[t2], Order[t] =
     _ -> ""
 
@@ -38,7 +38,7 @@ pub def rec2(_f: t1 -> t2 -> t): String -> {f = String -> String, g = Int32} wit
 pub def lift1X2(_f: t1 -> t2 -> t): String -> String
     with Order[t1], Order[t2], Order[t] = _ -> ""
 
-pub def lift2X1(_f: t1 -> t2 -> t3 -> t): Vector[String] -> Vector[String]
+pub def lift2X1(_f: t1 -> t2 -> t3 -> t4 -> t): Vector[String] -> Vector[String]
     with Order[t1], Order[t2], Order[t3], Order[t4] = _ -> Vector.empty()
 
 pub def effectOnly(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] ->
@@ -52,7 +52,7 @@ pub def paren2(_f: t1 -> t2 -> t): String -> (String -> String)
     with Order[t1], Order[t2], Order[t] = _ -> _ -> ""
 
 pub def paren3(_f: t1 -> t2 -> t): (String -> String, String -> String) ->
-        String with Order[t1], Order[t2], Order[t] = _ -> ""
+        String with Order[t1], Order[t2], Order[t] = (_, _) -> ""
 pub def rec1(_f: t1 -> t2 -> t): {f = String -> String} -> String
     with Order[t1], Order[t2], Order[t] = _ -> ""
 
@@ -64,8 +64,9 @@ pub def rec2(_f: t1 -> t2 -> t): String -> {f = String -> String, g = Int32}
 pub def lift1X2(_f: t1 -> t2 -> t): String -> String
     with Order[t1], Order[t2], Order[t] = _ -> ""
 
-pub def lift2X1(_f: t1 -> t2 -> t3 -> t): Vector[String] ->
-        Vector[String] with
+pub def lift2X1(_f: t1 -> t2 -> t3 -> t4 -> t): Vector[
+    String
+] -> Vector[String] with
     Order[t1],
     Order[t2],
     Order[t3],
@@ -89,7 +90,8 @@ pub def paren2(_f: t1 -> t2 -> t): String ->
 pub def paren3(_f: t1 -> t2 -> t): (
     String -> String,
     String -> String
-) -> String with Order[t1], Order[t2], Order[t] = _ -> ""
+) -> String with Order[t1], Order[t2], Order[t] =
+    (_, _) -> ""
 pub def rec1(_f: t1 -> t2 -> t): {f = String -> String} ->
         String with Order[t1], Order[t2], Order[t] = _ -> ""
 
@@ -103,7 +105,7 @@ pub def rec2(_f: t1 -> t2 -> t): String ->
 ```flix printWidth=100
 pub def lift1X2(_f: t1 -> t2 -> t): String -> String with Order[t1], Order[t2], Order[t] = _ -> ""
 
-pub def lift2X1(_f: t1 -> t2 -> t3 -> t): Vector[String] -> Vector[String]
+pub def lift2X1(_f: t1 -> t2 -> t3 -> t4 -> t): Vector[String] -> Vector[String]
     with Order[t1], Order[t2], Order[t3], Order[t4] = _ -> Vector.empty()
 
 pub def effectOnly(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String]
@@ -116,7 +118,7 @@ pub def paren2(_f: t1 -> t2 -> t): String -> (String -> String)
     with Order[t1], Order[t2], Order[t] = _ -> _ -> ""
 
 pub def paren3(_f: t1 -> t2 -> t): (String -> String, String -> String) -> String
-    with Order[t1], Order[t2], Order[t] = _ -> ""
+    with Order[t1], Order[t2], Order[t] = (_, _) -> ""
 pub def rec1(_f: t1 -> t2 -> t): {f = String -> String} -> String
     with Order[t1], Order[t2], Order[t] = _ -> ""
 

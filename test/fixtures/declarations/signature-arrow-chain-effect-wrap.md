@@ -8,64 +8,87 @@ options: { printWidth: 40 }
 ## Input
 
 ```flix
-mod Logger {
-    pub def handleWithFileWriteAbort(file: String, f: a -> b \ ef): a -> b -> c \ (ef - Logger) + Fs.FileWrite + Abort =
-        x -> f(x)
+mod Output {
+    pub def handleWithFileWriteAbort(file: String, f: a -> b \ ef): a -> b -> b \ (ef - Logger) + Fs.FileWrite + Abort =
+        x -> _ -> Logger.handleWithFileWriteAbort(file, f)(x)
 
-    pub def handleWithFileWrite(file: String, f: a -> b \ ef): a -> b -> c \ (ef - Logger) + Fs.FileWrite =
-        x -> f(x)
+    pub def handleWithFileWrite(file: String, f: a -> b \ ef): a -> b -> b \ (ef - Logger) + Fs.FileWrite =
+        x -> _ -> Logger.handleWithFileWrite(file, f)(x)
 }
 ```
 
 ## Output
 
 ```flix
-mod Logger {
+mod Output {
     pub def handleWithFileWriteAbort(
         file: String,
         f: a -> b \ ef
-    ): a -> b -> c \ (
+    ): a -> b -> b \ (
         ef - Logger
-    ) + Fs.FileWrite + Abort = x -> f(x)
+    ) + Fs.FileWrite + Abort =
+        x ->
+            _ ->
+                Logger.handleWithFileWriteAbort(
+                    file,
+                    f
+                )(x)
 
     pub def handleWithFileWrite(
         file: String,
         f: a -> b \ ef
-    ): a -> b -> c
+    ): a -> b -> b
         \ (ef - Logger) + Fs.FileWrite =
-        x -> f(x)
+        x ->
+            _ ->
+                Logger.handleWithFileWrite(
+                    file,
+                    f
+                )(x)
 }
 ```
 
 ```flix printWidth=50
-mod Logger {
+mod Output {
     pub def handleWithFileWriteAbort(
         file: String,
         f: a -> b \ ef
-    ): a -> b -> c
+    ): a -> b -> b
         \ (ef - Logger) + Fs.FileWrite + Abort =
-        x -> f(x)
+        x ->
+            _ ->
+                Logger.handleWithFileWriteAbort(
+                    file,
+                    f
+                )(x)
 
     pub def handleWithFileWrite(
         file: String,
         f: a -> b \ ef
-    ): a -> b -> c
-        \ (ef - Logger) + Fs.FileWrite = x -> f(x)
+    ): a -> b -> b
+        \ (ef - Logger) + Fs.FileWrite =
+        x ->
+            _ ->
+                Logger.handleWithFileWrite(
+                    file,
+                    f
+                )(x)
 }
 ```
 
 ```flix printWidth=60
-mod Logger {
+mod Output {
     pub def handleWithFileWriteAbort(
         file: String,
         f: a -> b \ ef
-    ): a -> b -> c \ (ef - Logger) + Fs.FileWrite + Abort =
-        x -> f(x)
+    ): a -> b -> b \ (ef - Logger) + Fs.FileWrite + Abort =
+        x ->
+            _ -> Logger.handleWithFileWriteAbort(file, f)(x)
 
     pub def handleWithFileWrite(
         file: String,
         f: a -> b \ ef
-    ): a -> b -> c \ (ef - Logger) + Fs.FileWrite =
-        x -> f(x)
+    ): a -> b -> b \ (ef - Logger) + Fs.FileWrite =
+        x -> _ -> Logger.handleWithFileWrite(file, f)(x)
 }
 ```
