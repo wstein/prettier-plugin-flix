@@ -313,6 +313,13 @@ function boundNames(code) {
     for (const m of code.matchAll(/\blet\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)) names.add(m[1]);
     for (const m of code.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*->/g)) names.add(m[1]);
     for (const m of code.matchAll(/\bcase\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)) names.add(m[1]);
+    // Pattern variables in match cases: `case y :: z :: _`, `case Foo(x, y)`, etc.
+    for (const m of code.matchAll(/\bcase\s+([^={]+?)(?:=>|=)/g)) {
+        for (const id of m[1].matchAll(/\b([a-z_][A-Za-z0-9_]*)\b/g)) {
+            if (id[1] === "_") continue;
+            names.add(id[1]);
+        }
+    }
     return names;
 }
 
@@ -620,6 +627,8 @@ function isProtectedValueSite(off, s) {
     while (/\s/.test(s[k] ?? "")) k++;
     if (s[k] === "-" && s[k + 1] === ">") return true;
     if (s[k] === ":") return true;
+    // Record fields / named args: `c = 3` or `callback = …` — not free values.
+    if (s[k] === "=") return true;
     return false;
 }
 
@@ -659,11 +668,26 @@ function unshadowSelfCalls(code) {
     );
 }
 
+/**
+ * align-handler-clauses.md uses two incomplete `handler Canvas` blocks with
+ * disjoint ops. Flix requires a complete handler per effect, so map the second
+ * block (the `def short` group) onto prelude's `CanvasAlign` effect.
+ */
+function splitDisjointCanvasHandlers(code) {
+    if (!/\bhandler\s+Canvas\b/.test(code) || !/\bdef\s+short\s*\(/.test(code)) return code;
+    // `def handle(… \ Canvas): Int32 = run { f() } with handler Canvas { def short …`
+    return code.replace(
+        /\\ Canvas\):\s*Int32\s*=\s*\n?(\s*)run\s*\{\s*f\(\)\s*\}\s*with\s+handler\s+Canvas\s*\{(\s*\n?\s*)def\s+short\b/g,
+        "\\ CanvasAlign): Int32 =\n$1run { f() } with handler CanvasAlign {$2def short",
+    );
+}
+
 export function prepareAuditSnippet(code) {
     // Return ascriptions first so later rewrites see Flix 0.81-shaped defs.
     code = ensureDefReturnTypes(code);
     // Then unshadow `def f() = { f(x -> …) }` so `f` can be stubbed as a function.
     code = unshadowSelfCalls(code);
+    code = splitDisjointCanvasHandlers(code);
     const bound = boundNames(code);
     const lines = ["/// Generated per-snippet locals for the fixture audit.", ""];
     const valueRewrite = new Map(); // original name -> replacement expression (e.g. a() or a_value())
