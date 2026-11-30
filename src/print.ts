@@ -557,8 +557,8 @@ export class Printer {
             return;
         }
         if (extra === "record" && kind(n) === "Qname") {
-            if (cs.some((child) => this.inlineWidth(child) === undefined)) return;
-            const printed = this.forkPrinter().print(n);
+            if (cs.some((child) => this.inlineWidth(child, rowEnd) === undefined)) return;
+            const printed = this.forkForRowEnd(lastTerm(n) === rowEnd ? rowEnd : null).print(n);
             const { formatted } = doc.printer.printDocToString(printed, {
                 printWidth: this.printWidth, tabWidth: this.tabWidth,
             });
@@ -579,16 +579,8 @@ export class Printer {
             if (args.length !== 2 || !args.every(isTerm)) return;
             const targetWidth = this.inlineWidth(cs[0], null, "record");
             if (targetWidth === undefined) return;
-            const measurePrinter = this.forkPrinter();
             const close = args[1] as TerminalNode;
-            const closeInfo = this.info(close);
-            if (close === rowEnd && closeInfo?.trail.length) {
-                // A row-end comment may move from the call to the following comma.
-                // Its width is outside the code columns on both formatting passes.
-                measurePrinter.root = { ...this.root, info: new Map(this.root.info) };
-                measurePrinter.root.info.set(close.symbol.tokenIndex, { ...closeInfo, trail: [] });
-            }
-            const printed = measurePrinter.print(cs[1]);
+            const printed = this.forkForRowEnd(close === rowEnd ? rowEnd : null).print(cs[1]);
             const { formatted } = doc.printer.printDocToString(printed, {
                 printWidth: this.printWidth, tabWidth: this.tabWidth,
             });
@@ -969,6 +961,17 @@ export class Printer {
         printer.consumed = new Set(this.consumed);
         printer.lineStart = new Set(this.lineStart);
         printer.handlerArgumentOpeners = new Set(this.handlerArgumentOpeners);
+        return printer;
+    }
+
+    /** Ignore a row-end trail that may move to the following comma on the next pass. */
+    private forkForRowEnd(rowEnd: TerminalNode | null): Printer {
+        const printer = this.forkPrinter();
+        const info = rowEnd && this.info(rowEnd);
+        if (rowEnd && info?.trail.length) {
+            printer.root = { ...this.root, info: new Map(this.root.info) };
+            printer.root.info.set(rowEnd.symbol.tokenIndex, { ...info, trail: [] });
+        }
         return printer;
     }
 
