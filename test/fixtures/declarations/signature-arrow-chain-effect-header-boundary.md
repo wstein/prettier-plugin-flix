@@ -8,24 +8,24 @@ options: { printWidth: 50 }
 ## Input
 
 ```flix
-pub def hhhhhhhhhhhhhhhhh(x: Int32): a -> b -> c \ (ef - Logger) + Fs.FileWrite + Fs.FileRead + Abort + Net.Http = x -> y -> x
+pub def hhhhhhhhhhhhhhhhh(_: Int32): a -> b -> a \ (ef - Logger) + Fs.FileWrite + Fs.FileRead + Abort + Net.Http = x -> _ -> x
 
-pub def hhhhhhhhhhhhhhhhhh(x: Int32): a -> b -> c \ (ef - Logger) + Fs.FileWrite + Fs.FileRead + Abort + Net.Http = x -> y -> x
+pub def hhhhhhhhhhhhhhhhhh(_: Int32): a -> b -> a \ (ef - Logger) + Fs.FileWrite + Fs.FileRead + Abort + Net.Http = x -> _ -> x
 ```
 
 ## Output
 
 ```flix
-pub def hhhhhhhhhhhhhhhhh(x: Int32): a ->
+pub def hhhhhhhhhhhhhhhhh(_: Int32): a ->
     b ->
-        c \ (
+        a \ (
     ef - Logger
 ) + Fs.FileWrite + Fs.FileRead + Abort + Net.Http =
-    x -> y -> x
+    x -> _ -> x
 
-pub def hhhhhhhhhhhhhhhhhh(x: Int32):
-    a -> b -> c \ (
+pub def hhhhhhhhhhhhhhhhhh(_: Int32):
+    a -> b -> a \ (
     ef - Logger
 ) + Fs.FileWrite + Fs.FileRead + Abort + Net.Http =
-    x -> y -> x
+    x -> _ -> x
 ```

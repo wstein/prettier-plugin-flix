@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [arrow-boundaries] }
 title: "Keep a return type arrow chain on one line when it fits"
 description: "A return type arrow chain moves to its own continuation line as a whole, and a short with list follows on the next line in the same column."
 group: "Types and constraints"
@@ -32,13 +33,13 @@ pub def edge(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[Stri
 pub def edge0(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String] -> Vector[String] -> Vxxxxxxxxxxxxxxxxxxxxxx with Order[t1] =
     _ -> _ -> _ -> Vector.empty()
 
-pub def edge5(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String] -> Vector[String] -> Vxxxxxxxxxxxxxxxx with Order[t1], Order[t10], Order[t11], Order[t12], Order[t13], Order[t14], Order[t15] =
+pub def edge5(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String] -> Vector[String] -> Vxxxxxxxxxxxxxxxx with Order[t1], Sorted[t2], Sorted[t3], Sorted[t4], Sorted[t5], Ordered[t], Sorted[t1] =
     _ -> _ -> _ -> Vector.empty()
 
-pub def edge2(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String] with Order[t1], Order[t10], Order[t11], Order[t12], Order[t13], Order[t14] =
+pub def edge2(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String] with Order[t1], Sorted[t2], Sorted[t3], Sorted[t4], Sorted[t5], Ordered[t] =
     _ -> Vector.empty()
 
-pub def edge3(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String] with Order[t1], Order[t10], Order[t11], Order[t12], Order[t13], Order[t145] =
+pub def edge3(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String] with Order[t1], Sorted[t2], Sorted[t3], Sorted[t4], Sorted[t5], Sortable[t] =
     _ -> Vector.empty()
 
 mod Outer {
@@ -91,30 +92,30 @@ pub def edge0(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] ->
 pub def edge5(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t):
     Vector[String] -> Vector[String] -> Vector[String] -> Vxxxxxxxxxxxxxxxx with
     Order[t1],
-    Order[t10],
-    Order[t11],
-    Order[t12],
-    Order[t13],
-    Order[t14],
-    Order[t15] = _ -> _ -> _ -> Vector.empty()
+    Sorted[t2],
+    Sorted[t3],
+    Sorted[t4],
+    Sorted[t5],
+    Ordered[t],
+    Sorted[t1] = _ -> _ -> _ -> Vector.empty()
 
 pub def edge2(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] ->
         Vector[String] with
     Order[t1],
-    Order[t10],
-    Order[t11],
-    Order[t12],
-    Order[t13],
-    Order[t14] = _ -> Vector.empty()
+    Sorted[t2],
+    Sorted[t3],
+    Sorted[t4],
+    Sorted[t5],
+    Ordered[t] = _ -> Vector.empty()
 
 pub def edge3(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] ->
         Vector[String] with
     Order[t1],
-    Order[t10],
-    Order[t11],
-    Order[t12],
-    Order[t13],
-    Order[t145] = _ -> Vector.empty()
+    Sorted[t2],
+    Sorted[t3],
+    Sorted[t4],
+    Sorted[t5],
+    Sortable[t] = _ -> Vector.empty()
 
 mod Outer {
     pub def edge(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] ->
@@ -195,32 +196,32 @@ pub def edge5(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[
     Vector[String] ->
         Vxxxxxxxxxxxxxxxx with
     Order[t1],
-    Order[t10],
-    Order[t11],
-    Order[t12],
-    Order[t13],
-    Order[t14],
-    Order[t15] = _ -> _ -> _ -> Vector.empty()
+    Sorted[t2],
+    Sorted[t3],
+    Sorted[t4],
+    Sorted[t5],
+    Ordered[t],
+    Sorted[t1] = _ -> _ -> _ -> Vector.empty()
 
 pub def edge2(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[
     String
 ] -> Vector[String] with
     Order[t1],
-    Order[t10],
-    Order[t11],
-    Order[t12],
-    Order[t13],
-    Order[t14] = _ -> Vector.empty()
+    Sorted[t2],
+    Sorted[t3],
+    Sorted[t4],
+    Sorted[t5],
+    Ordered[t] = _ -> Vector.empty()
 
 pub def edge3(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[
     String
 ] -> Vector[String] with
     Order[t1],
-    Order[t10],
-    Order[t11],
-    Order[t12],
-    Order[t13],
-    Order[t145] = _ -> Vector.empty()
+    Sorted[t2],
+    Sorted[t3],
+    Sorted[t4],
+    Sorted[t5],
+    Sortable[t] = _ -> Vector.empty()
 
 mod Outer {
     pub def edge(
@@ -296,30 +297,30 @@ pub def edge5(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] ->
     Vector[String] ->
         Vxxxxxxxxxxxxxxxx with
     Order[t1],
-    Order[t10],
-    Order[t11],
-    Order[t12],
-    Order[t13],
-    Order[t14],
-    Order[t15] = _ -> _ -> _ -> Vector.empty()
+    Sorted[t2],
+    Sorted[t3],
+    Sorted[t4],
+    Sorted[t5],
+    Ordered[t],
+    Sorted[t1] = _ -> _ -> _ -> Vector.empty()
 
 pub def edge2(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] ->
         Vector[String] with
     Order[t1],
-    Order[t10],
-    Order[t11],
-    Order[t12],
-    Order[t13],
-    Order[t14] = _ -> Vector.empty()
+    Sorted[t2],
+    Sorted[t3],
+    Sorted[t4],
+    Sorted[t5],
+    Ordered[t] = _ -> Vector.empty()
 
 pub def edge3(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] ->
         Vector[String] with
     Order[t1],
-    Order[t10],
-    Order[t11],
-    Order[t12],
-    Order[t13],
-    Order[t145] = _ -> Vector.empty()
+    Sorted[t2],
+    Sorted[t3],
+    Sorted[t4],
+    Sorted[t5],
+    Sortable[t] = _ -> Vector.empty()
 
 mod Outer {
     pub def edge(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[
@@ -379,14 +380,14 @@ pub def edge0(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t):
 
 pub def edge5(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t):
     Vector[String] -> Vector[String] -> Vector[String] -> Vxxxxxxxxxxxxxxxx
-    with Order[t1], Order[t10], Order[t11], Order[t12], Order[t13], Order[t14], Order[t15] =
+    with Order[t1], Sorted[t2], Sorted[t3], Sorted[t4], Sorted[t5], Ordered[t], Sorted[t1] =
     _ -> _ -> _ -> Vector.empty()
 
 pub def edge2(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String]
-    with Order[t1], Order[t10], Order[t11], Order[t12], Order[t13], Order[t14] = _ -> Vector.empty()
+    with Order[t1], Sorted[t2], Sorted[t3], Sorted[t4], Sorted[t5], Ordered[t] = _ -> Vector.empty()
 
 pub def edge3(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String]
-    with Order[t1], Order[t10], Order[t11], Order[t12], Order[t13], Order[t145] =
+    with Order[t1], Sorted[t2], Sorted[t3], Sorted[t4], Sorted[t5], Sortable[t] =
     _ -> Vector.empty()
 
 mod Outer {
@@ -431,14 +432,14 @@ pub def edge0(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t):
 
 pub def edge5(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t):
     Vector[String] -> Vector[String] -> Vector[String] -> Vxxxxxxxxxxxxxxxx
-    with Order[t1], Order[t10], Order[t11], Order[t12], Order[t13], Order[t14], Order[t15] =
+    with Order[t1], Sorted[t2], Sorted[t3], Sorted[t4], Sorted[t5], Ordered[t], Sorted[t1] =
     _ -> _ -> _ -> Vector.empty()
 
 pub def edge2(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String]
-    with Order[t1], Order[t10], Order[t11], Order[t12], Order[t13], Order[t14] = _ -> Vector.empty()
+    with Order[t1], Sorted[t2], Sorted[t3], Sorted[t4], Sorted[t5], Ordered[t] = _ -> Vector.empty()
 
 pub def edge3(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t): Vector[String] -> Vector[String]
-    with Order[t1], Order[t10], Order[t11], Order[t12], Order[t13], Order[t145] = _ -> Vector.empty()
+    with Order[t1], Sorted[t2], Sorted[t3], Sorted[t4], Sorted[t5], Sortable[t] = _ -> Vector.empty()
 
 mod Outer {
     pub def edge(_f: t1 -> t2 -> t3 -> t4 -> t5 -> t):
