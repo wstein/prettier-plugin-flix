@@ -13,7 +13,7 @@ eff Operations {
     def arrow(): Array[Int32, Static] -> Array[Int32, Static] -> Array[Int32, Static]
     def effect(): Int32 -> Int32 \ IO + IO
     def intersection(): Int32 -> Int32 \ IO & IO
-    def complement(): Int32 -> Int32 \ ~ IO
+    def complement(): Int32 -> Int32 \ ~IO
     def ascribed(): Int32: Type
     def apply(): Result[IoError, Bool]
 }
@@ -28,7 +28,7 @@ eff Operations {
             Array[Int32, Static]
     def effect(): Int32 -> Int32 \ IO + IO
     def intersection(): Int32 -> Int32 \ IO & IO
-    def complement(): Int32 -> Int32 \ ~ IO
+    def complement(): Int32 -> Int32 \ ~IO
     def ascribed(): Int32: Type
     def apply(): Result[IoError, Bool]
 }

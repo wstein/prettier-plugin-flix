@@ -210,3 +210,10 @@ test("Flix 0.81 wraps an operation return type at the signature boundary", async
     const expected = "eff Process {\n    def waitForTimeout(ph: ProcessHandle, time: Int64, tUnit: TimeUnit):\n        Result[IoError, Bool]\n}\n";
     assert.equal(await fmt(source, { flixVersion: "0.81.0", printWidth: 80 }), expected);
 });
+
+test("Flix 0.81 keeps operation arrow effect layout across versions", async () => {
+    const source = "eff Operations { def effect(): Int32 -> Int32 \\ IO + IO def complement(): Int32 -> Int32 \\ ~IO }\n";
+    for (const printWidth of [40, 80]) {
+        assert.equal(await fmt(source, { flixVersion: "0.81.0", printWidth }), await fmt(source, { flixVersion: "0.80.0", printWidth }));
+    }
+});
