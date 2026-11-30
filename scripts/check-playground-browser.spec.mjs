@@ -398,6 +398,70 @@ test("sync scroll follows matching code in both directions across formatting cha
     expect(await scrollTop(preview)).toBe(previous);
 });
 
+for (const embedded of [false, true]) {
+    test(`sync scroll follows token positions and both bounds in ${embedded ? "embedded" : "standalone"} editor`, async ({ page }) => {
+        await page.setViewportSize({ width: 1450, height: 850 });
+        await page.goto(siteUrl + (embedded ? "comments/#trailing-block-comment" : "playground/"));
+        const editor = embedded ? page.locator("#trailing-block-comment [data-embedded-playground]") : page.locator("[data-full-playground]");
+        const input = editor.getByRole("textbox", { name: "Flix input" });
+        const preview = editor.getByRole("textbox", { name: "Preview" });
+        const status = editor.getByRole("status", { includeHidden: true });
+        const width = editor.getByLabel("Line width");
+        const source = [
+            "def many(): Int32 = {",
+            ...Array.from({ length: 44 }, (_, i) =>
+                `    let v${i} = List.map(x -> x + 1, List#{1, 2, 3, 4, 5, 6});`),
+            "    1",
+            "}",
+        ].join("\n") + "\n";
+        await expect(input).toBeVisible();
+        await input.fill(source);
+        await width.fill("40");
+        await expect(status).toHaveText("");
+        await expect(preview).toContainText("let v0");
+        const metrics = (element) => element.evaluate((content) => {
+            const scroller = content.closest(".cm-scroller");
+            return { top: scroller.scrollTop, max: scroller.scrollHeight - scroller.clientHeight, left: scroller.scrollLeft };
+        });
+        const scroll = (element, where) => element.evaluate((content, position) => {
+            const scroller = content.closest(".cm-scroller");
+            scroller.scrollTop = position === "bottom" ? scroller.scrollHeight : 0;
+        }, where);
+        const topLine = (element) => element.evaluate((content) => {
+            const top = content.closest(".cm-scroller").getBoundingClientRect().top;
+            return [...content.querySelectorAll(".cm-line")].find((line) => line.getBoundingClientRect().bottom > top + 2)?.textContent;
+        });
+        const scrollBeforeLine = (element, index) => element.evaluate((content, lineIndex) => {
+            const line = content.querySelector(".cm-line");
+            const padding = parseFloat(getComputedStyle(content).paddingTop);
+            content.closest(".cm-scroller").scrollTop = padding + lineIndex * line.getBoundingClientRect().height + 2;
+        }, index);
+        await expect.poll(async () => (await metrics(preview)).max - (await metrics(input)).max).toBeGreaterThan(0);
+        await scroll(input, "bottom");
+        await expect.poll(async () => { const m = await metrics(preview); return Math.abs(m.max - m.top); }).toBeLessThan(2);
+        await scroll(preview, "top");
+        await expect.poll(async () => (await metrics(input)).top).toBe(0);
+        await scroll(preview, "bottom");
+        await expect.poll(async () => { const m = await metrics(input); return Math.abs(m.max - m.top); }).toBeLessThan(2);
+        await scroll(input, "top");
+        await expect.poll(async () => (await metrics(preview)).top).toBe(0);
+
+        await scrollBeforeLine(input, 21);
+        await expect.poll(() => topLine(input)).toContain("let v20");
+        await expect.poll(() => topLine(preview)).toContain("let v20");
+        await width.fill("60");
+        await expect(status).toHaveText("");
+        await expect.poll(() => topLine(input)).toContain("let v20");
+        await expect.poll(() => topLine(preview)).toContain("let v20");
+        await preview.evaluate((content) => {
+            const line = [...content.querySelectorAll(".cm-line")].find((item) => item.textContent.includes("let v21"));
+            const scroller = content.closest(".cm-scroller");
+            if (line) scroller.scrollTop += line.getBoundingClientRect().top - scroller.getBoundingClientRect().top + 2;
+        });
+        await expect.poll(() => topLine(input)).toContain("let v21");
+    });
+}
+
 test("sync scroll remaps after a preview replace without another scroll", async ({ page }) => {
     await page.setViewportSize({ width: 1450, height: 850 });
     await page.goto(siteUrl + "playground/");
