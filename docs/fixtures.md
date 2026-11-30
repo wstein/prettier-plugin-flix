@@ -103,7 +103,7 @@ npm run audit:fixture-flix -- --group expressions/record-field-alignment
 npm run audit:fixture-flix -- --group errors
 ```
 
-Progress on stderr shows the selected group, current subgroup, fixture, input or output, elapsed time and completed blocks. Terminals update in place. Redirected logs receive a heartbeat every ten seconds and the final count.
+Progress on stderr shows the current group’s short name, elapsed time and completed blocks. Terminals update in place. Redirected logs receive a heartbeat every ten seconds and the final count.
 
 The list counts Markdown fixtures. The report counts code blocks. By default Flix checks the
 input and **each expected output** as separate source files. Every variant of a fixture gets the
