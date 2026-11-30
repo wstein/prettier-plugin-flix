@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [recv-n] }
 title: "Reserve the gap before an own-line comment when fitting an effect set"
 description: "An own-line comment before `=` still leaves a one-column gap on the signature line; ignoring it breaks before `\\` at width 22."
 group: "Calls and function signatures"
@@ -10,7 +11,7 @@ options: { printWidth: 22 }
 ```flix
 def wait(rx: Receiver[Int32], n: Int32, tx: Sender[List[Int32]]): Unit \ { Chan, NonDet }
 // own
-= 1
+= sendN(rx, n, tx)
 ```
 
 ## Output
@@ -29,7 +30,7 @@ def wait(
     NonDet
 }
 // own
-= 1
+= sendN(rx, n, tx)
 ```
 
 ```flix printWidth=23
@@ -44,5 +45,5 @@ def wait(
 ): Unit
     \ { Chan, NonDet }
 // own
-= 1
+= sendN(rx, n, tx)
 ```

@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [recv-n] }
 title: "Do not reserve a hugged-body trailer when `=` follows an own-line comment"
 description: "An own-line comment before `=` keeps the equals and body off the signature line; only the gap before that comment is reserved."
 group: "Calls and function signatures"
