@@ -10,7 +10,8 @@
 import { execFile, spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
 import { createInterface } from "node:readline";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { constants as fsConstants } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -287,13 +288,27 @@ function definedNames(code) {
 }
 
 /**
+ * Parameter names from a `def`/`instance` parameter list. Includes untyped
+ * handler continuations (`def ask(k) = …`): Flix 0.81 forbids ascriptions on
+ * effect-handler parameters, so those binders have no `:`.
+ */
+function paramNamesFromList(list) {
+    const names = [];
+    for (const part of list.split(",")) {
+        const m = /^\s*([A-Za-z_][A-Za-z0-9_]*)/.exec(part);
+        if (m) names.push(m[1]);
+    }
+    return names;
+}
+
+/**
  * Names bound in the snippet (defs, params, lets, lambdas, cases). Never stub or
  * rewrite these — only true free names get companions.
  */
 function boundNames(code) {
     const names = definedNames(code);
     for (const m of code.matchAll(/\bdef\s+[A-Za-z_][A-Za-z0-9_]*\s*\(([^)]*)\)/g)) {
-        for (const p of m[1].matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*:/g)) names.add(p[1]);
+        for (const p of paramNamesFromList(m[1])) names.add(p);
     }
     for (const m of code.matchAll(/\blet\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)) names.add(m[1]);
     for (const m of code.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*->/g)) names.add(m[1]);
@@ -347,6 +362,17 @@ function nameUseKinds(code, name) {
             const m = /^def\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(code.slice(i));
             if (m) {
                 i += m[0].length;
+                // Skip the parameter list so binders are not counted as free uses.
+                while (/\s/.test(code[i] ?? "")) i++;
+                if (code[i] === "(") {
+                    let depth = 1;
+                    i++;
+                    while (i < code.length && depth > 0) {
+                        if (code[i] === "(") depth++;
+                        else if (code[i] === ")") depth--;
+                        i++;
+                    }
+                }
                 continue;
             }
         }
@@ -453,6 +479,7 @@ const VALUE_TYPE = {
     y: "Int32",
     z: "Int32",
     foo: "Int32",
+    first: "Int32",
     result: "Int32",
     ok: "Bool",
     err: "String",
@@ -473,13 +500,170 @@ const VALUE_BODY = {
 };
 
 /**
+ * Whether this param list should get a synthetic return ascription.
+ * Empty or typed params → ordinary def (Flix 0.81 requires `: T`).
+ * All-untyped params → effect-handler style (`def ask(k) = …`); leave alone.
+ */
+function needsSyntheticReturn(params) {
+    const inner = params.replace(/^\s*\(|\)\s*$/g, "");
+    if (!inner.trim()) return true;
+    if (/:/.test(inner)) return true;
+    return false;
+}
+
+/**
+ * Flix 0.81 requires a return ascription on ordinary defs (`def f() =` → E6629).
+ * Formatter fixtures often omit it. For the audit, rewrite a block body to
+ * `def f(): Unit = { let _audit = { … }; () }` so the original body is still
+ * type-checked without a Unit/value unify error. Non-block RHS uses `discard`.
+ * Handler ops with only untyped params are left unchanged.
+ */
+function ensureDefReturnTypes(code) {
+    const patterns = [
+        /\bdef(\s+(?:\/\*[\s\S]*?\*\/\s*)?[A-Za-z_][A-Za-z0-9_]*)((?:\s*\/\*[\s\S]*?\*\/)*\s*\([^)]*\))((?:\s*\/\*[\s\S]*?\*\/)*)\s*=/g,
+        /\bdef(\s+[A-Za-z_][A-Za-z0-9_]*)(\s*\/\/[^\n]*\n\s*\([^)]*\))((?:\s*\/\*[\s\S]*?\*\/)*)\s*=/g,
+    ];
+    let out = code;
+    for (const re of patterns) {
+        let result = "";
+        let last = 0;
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(out)) !== null) {
+            if (!needsSyntheticReturn(m[2])) continue;
+            result += out.slice(last, m.index);
+            result += `def${m[1]}${m[2]}${m[3]}: Unit =`;
+            let i = re.lastIndex;
+            while (/\s/.test(out[i] ?? "")) {
+                result += out[i];
+                i++;
+            }
+            if (out[i] === "{") {
+                let depth = 0;
+                const start = i;
+                for (; i < out.length; i++) {
+                    const c = out[i];
+                    if (c === "{") depth++;
+                    else if (c === "}") {
+                        depth--;
+                        if (depth === 0) {
+                            i++;
+                            break;
+                        }
+                    } else if (c === '"' || c === "'") {
+                        const q = c;
+                        i++;
+                        while (i < out.length && out[i] !== q) {
+                            if (out[i] === "\\") i++;
+                            i++;
+                        }
+                    } else if (c === "/" && out[i + 1] === "/") {
+                        while (i < out.length && out[i] !== "\n") i++;
+                    } else if (c === "/" && out[i + 1] === "*") {
+                        i += 2;
+                        while (i + 1 < out.length && !(out[i] === "*" && out[i + 1] === "/")) i++;
+                        i++;
+                    }
+                }
+                const block = out.slice(start, i);
+                result += ` { let _audit = ${block}; () }`;
+                last = i;
+                re.lastIndex = i;
+            } else {
+                // Expression RHS: wrap so the body is typed without `discard` redundancy.
+                result += " { let _audit = (";
+                last = i;
+                re.lastIndex = i;
+                // Close after the rest of this def's expression — until top-level
+                // newline that starts a sibling declaration, or EOF.
+                let j = i;
+                let depth = 0;
+                for (; j < out.length; j++) {
+                    const c = out[j];
+                    if (c === "(" || c === "{" || c === "[") depth++;
+                    else if (c === ")" || c === "}" || c === "]") depth = Math.max(0, depth - 1);
+                    else if (c === "\n" && depth === 0) {
+                        const rest = out.slice(j + 1);
+                        if (/^\s*(def|eff|enum|struct|mod|instance|law|pub|rel|lat|from)\b/.test(rest) || rest.trim() === "") {
+                            break;
+                        }
+                    } else if (c === '"' || c === "'") {
+                        const q = c;
+                        j++;
+                        while (j < out.length && out[j] !== q) {
+                            if (out[j] === "\\") j++;
+                            j++;
+                        }
+                    }
+                }
+                result += out.slice(i, j) + "); () }";
+                last = j;
+                re.lastIndex = j;
+            }
+        }
+        result += out.slice(last);
+        out = result;
+    }
+    return out;
+}
+
+/** Skip rewriting this ident when it is a binder / label / type ascription site. */
+function isProtectedValueSite(off, s) {
+    const prev = s.slice(0, off).replace(/\s+$/, "");
+    // Record field labels `{ x = … }` / `, x = …` — not call args `f(x, …)`.
+    if (prev.endsWith("{") || prev.endsWith(",")) return true;
+    if (/\b(def|let|case|for|with)\s*$/.test(prev)) return true;
+    // Untyped/typed params inside `def name(…)` — never rewrite binders.
+    if (/\bdef\s+[A-Za-z_][A-Za-z0-9_]*\s*\([^)]*$/.test(prev)) return true;
+    let k = off;
+    while (k < s.length && /[A-Za-z0-9_]/.test(s[k])) k++;
+    while (/\s/.test(s[k] ?? "")) k++;
+    if (s[k] === "-" && s[k + 1] === ">") return true;
+    if (s[k] === ":") return true;
+    return false;
+}
+
+/**
  * Build per-snippet Locals + a possibly rewritten snippet.
  * Flix 0.81 has no bare `def a: Int32 = 0`, so value-position free names are
  * rewritten to `name()` (nullary stub). When one snippet needs both a value and
  * a function for the same primitive, the value side gets a plain unique name
  * (`a_value`) — no modules/namespaces.
  */
+/**
+ * Formatter fixtures often wrap an expression in `def f() = { … f(…) … }` where
+ * the outer `f` and the call `f(…)` are not the same function. Rename the outer
+ * binder to `_audit_<name>` so the call stays free for locals / per-fixture stubs.
+ */
+function unshadowSelfCalls(code) {
+    return code.replace(
+        /\bdef(\s+)([A-Za-z_][A-Za-z0-9_]*)(\s*(?:\/\*[\s\S]*?\*\/\s*)*\()/g,
+        (full, sp, name, rest, offset, str) => {
+            // Only consider this def if the name is later called with at least one arg.
+            // Search the rest of the file for `name(` that is not nullary `name()`.
+            const callRe = new RegExp(`\\b${name}\\s*\\(`, "g");
+            let foundArgCall = false;
+            callRe.lastIndex = offset + full.length;
+            let cm;
+            while ((cm = callRe.exec(str)) !== null) {
+                let i = cm.index + cm[0].length;
+                while (/\s/.test(str[i] ?? "")) i++;
+                if (str[i] !== ")") {
+                    foundArgCall = true;
+                    break;
+                }
+            }
+            if (!foundArgCall) return full;
+            return `def${sp}_audit_${name}${rest}`;
+        },
+    );
+}
+
 export function prepareAuditSnippet(code) {
+    // Return ascriptions first so later rewrites see Flix 0.81-shaped defs.
+    code = ensureDefReturnTypes(code);
+    // Then unshadow `def f() = { f(x -> …) }` so `f` can be stubbed as a function.
+    code = unshadowSelfCalls(code);
     const bound = boundNames(code);
     const lines = ["/// Generated per-snippet locals for the fixture audit.", ""];
     const valueRewrite = new Map(); // original name -> replacement expression (e.g. a() or a_value())
@@ -495,7 +679,7 @@ export function prepareAuditSnippet(code) {
 
     const names = [
         "a", "b", "c", "f", "g", "k", "s", "v", "x", "y", "z",
-        "xs", "ys", "foo", "result", "err", "ok", "paths", "spec",
+        "xs", "ys", "foo", "result", "err", "ok", "paths", "spec", "first",
     ];
     for (const name of names) {
         if (bound.has(name)) continue;
@@ -504,7 +688,10 @@ export function prepareAuditSnippet(code) {
         const { asCall, asValue } = nameUseKinds(code, name);
         // `\bname\b` can hit string contents; only stub real free uses.
         if (!asCall && !asValue) continue;
-        const preferFn = name === "f" || name === "g" || (asCall && !asValue);
+        // `name >>` is function composition in Flix — keep a function stub, do not
+        // rewrite to `name() >>` (that was for `|>` / `#` value forms only).
+        const usedAsCompose = new RegExp(`\\b${name}\\s*>>`).test(code);
+        const preferFn = name === "f" || name === "g" || (asCall && !asValue) || usedAsCompose;
         if (asCall && asValue && name !== "f") {
             // Divergent impls in one snippet: keep `name` as the function, unique plain name for the value.
             const valName = `${name}_value`;
@@ -516,14 +703,20 @@ export function prepareAuditSnippet(code) {
             continue;
         }
         if (preferFn || (asCall && !asValue)) {
-            lines.push(`def ${name}(x: a): a = x`);
+            // Named-arg form `f(callback = y -> …)`: Flix passes a record; `|>`
+            // still expects `f(…)` to return a function.
+            if (name === "f" && /\bf\s*\(\s*callback\s*=/.test(code)) {
+                lines.push("def f(r: { callback = a -> a }): a -> a = r#callback");
+            } else if (name === "f" && /\bf\s*\(\s*[^)]+,\s*[^)]+\)/.test(code)) {
+                // Multi-arg `a |> f(first, y -> …)`: `|>` applies left to `f(…)`'s result.
+                lines.push("def f(seed: a, g: a -> a): a -> a = _x -> g(seed)");
+            } else {
+                lines.push(`def ${name}(x: a): a = x`);
+            }
             continue;
         }
-        // Value-only: stub + rewrite only for pipeline / projection forms we can
-        // safely rewrite. Bare `a + b` stays undefined rather than `Unit -> _`.
+        // Value-only: nullary stub + rewrite free uses to `name()` (Flix 0.81).
         if (asValue) {
-            const pipeline = new RegExp(`\\b${name}\\s*(\\|\\>|>>|#)`).test(code);
-            if (!pipeline) continue;
             const ty = VALUE_TYPE[name] ?? "Int32";
             const body = VALUE_BODY[ty] ?? "0";
             lines.push(`def ${name}(): ${ty} = ${body}`);
@@ -531,9 +724,7 @@ export function prepareAuditSnippet(code) {
         }
     }
 
-    // Narrow rewrites only — a general ident rewrite breaks type variables,
-    // record labels, and for-generators. Cover pipelines, projection, and the
-    // value side of a name that is also called as a function.
+    // Narrow rewrites — pipelines, projection, and nullary / `_value` free uses.
     let rewritten = code;
     for (const [name, repl] of valueRewrite) {
         rewritten = mapCodeSegments(rewritten, (id, off, s) => {
@@ -542,15 +733,11 @@ export function prepareAuditSnippet(code) {
             while (/\s/.test(s[j] ?? "")) j++;
             if (s[j] === "(") return null;
             if (s[j] === "|" && s[j + 1] === ">") return repl; // name |>
-            if (s[j] === ">" && s[j + 1] === ">") return repl; // name >>
             if (s[j] === "#") return repl; // name#field
-            // Unique value name (`g_value()`): rewrite remaining non-call uses.
-            if (repl.includes("_value()")) {
-                if (s[j] === "-" && s[j + 1] === ">") return null;
-                if (s[j] === ":") return null;
-                const prev = s.slice(0, off).replace(/\s+$/, "");
-                if (prev.endsWith("{") || prev.endsWith(",")) return null;
-                if (/\b(def|let|case|for|with)\s*$/.test(prev)) return null;
+            // Note: `name >>` is composition — never rewrite to `name() >>`.
+            // Nullary / unique-value rewrites: remaining non-call free uses.
+            if (repl.endsWith("()")) {
+                if (isProtectedValueSite(off, s)) return null;
                 return repl;
             }
             return null;
@@ -559,6 +746,14 @@ export function prepareAuditSnippet(code) {
 
     const locals = lines.length > 2 ? `${lines.join("\n")}\n` : "";
     return { code: rewritten, locals };
+}
+
+/** Path to the optional per-fixture stub beside shared stubs, or null. */
+export function perFixtureStubPath(fixtureFile, stubsDir = stubsRoot) {
+    if (!stubsDir || !fixtureFile || !fixtureFile.startsWith("test/fixtures/")) return null;
+    if (fixtureFile.startsWith("test/fixtures/stubs/")) return null;
+    const rel = fixtureFile.slice("test/fixtures/".length).replace(/\.md$/i, ".flix");
+    return join(stubsDir, "per-fixture", rel);
 }
 
 /** @deprecated use prepareAuditSnippet */
@@ -616,6 +811,14 @@ async function checkWithDaemon(jar, version, lib, cases, stubs) {
                 const localPath = join(folder, "Locals.flix");
                 await writeFile(localPath, prepared.locals);
                 parts.push(localPath);
+            }
+            // Optional per-fixture companion (stubs/per-fixture/<fixture>.flix).
+            const fixtureStub = stubs ? perFixtureStubPath(item.file, stubs) : null;
+            if (fixtureStub) {
+                const present = await access(fixtureStub, fsConstants.R_OK).then(() => true, () => false);
+                if (present) {
+                    parts.push(fixtureStub);
+                }
             }
             paths.push(path);
             checkLines.push(parts.join("|"));
