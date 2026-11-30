@@ -1,4 +1,5 @@
 ---
+compiler: { packages: [pkg] }
 title: "Normalize list cons in expressions and patterns"
 description: "List cons uses spaces in expressions and patterns, while package qualifiers and glued comments keep their spelling."
 group: "Operators"

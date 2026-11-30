@@ -1,4 +1,5 @@
 ---
+compiler: { packages: [Foo] }
 title: "Preserve tight double colons beside comments"
 description: "Keep use paths and cons operators with glued comments tight. Other cons operators are spaced and lead wrapped lines."
 ---
