@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
 import { COMMENT_FORMS, withCommentAt } from "./lib.mjs";
 import { checkFormat, checkSite, compareRegressionInput, describeNotRun, isPrivateOwnedDir, knownPlan, lineDiff, listedNotRun, loadInputs, mergePlans, minimize, parseKnown, parsePositiveInt, parseSweepArgs, parseWidths, planSites, reconcile, renderHunks, repoInputs, requireInputs, runSitePlan, selectShard, sitesExitCode } from "../scripts/review-sweep-lib.mjs";
 
@@ -23,9 +24,9 @@ test("regression routes each fixture version to both formatters and retains real
 
 test("loadInputs retains an explicit fixture grammar version", () => {
     const path = new URL("./fixtures/declarations/signature-boundaries-flix-080.md", import.meta.url);
-    const [input] = loadInputs([path.pathname]);
+    const [input] = loadInputs([fileURLToPath(path)]);
     assert.equal(input.flixVersion, "0.80.0");
-    const repoInput = repoInputs(new URL(".", import.meta.url).pathname).find((item) => item.name.endsWith("signature-boundaries-flix-080.md"));
+    const repoInput = repoInputs(fileURLToPath(new URL(".", import.meta.url))).find((item) => item.name.endsWith("signature-boundaries-flix-080.md"));
     assert.equal(repoInput.flixVersion, "0.80.0");
 });
 
