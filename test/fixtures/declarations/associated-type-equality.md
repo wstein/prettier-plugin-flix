@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [coll] }
 title: "Constrain an associated type with where"
 group: "Types and constraints"
 source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Dec.AssocType.flix#L23"
