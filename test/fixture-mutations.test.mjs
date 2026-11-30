@@ -12,7 +12,7 @@ const cases = [
     ["literal value changes", "datalog/constraint-set", "1, 2", "9, 2", /tokens differ/],
     ["a comment is deleted", "comments/tight-arrow-line-comment", "// keep", "", /comments differ/],
     ["leading operator comment is deleted", "comments/leading-operator-comments", "// Add the inputs.", "", /comments differ/],
-    ["signature effect name changes", "declarations/signature-boundaries", "\\ Console", "\\ IO", /tokens differ/],
+    ["signature effect name changes", "declarations/signature-boundaries-flix-080", "\\ Console", "\\ IO", /tokens differ/],
 ];
 
 for (const [title, fixture, original, replacement, expected] of cases) {

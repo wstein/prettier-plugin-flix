@@ -1620,7 +1620,7 @@ export class Printer {
 
         const [result, slash, effect] = typeAndEffect.length > 1 ? [type, ...typeAndEffect.slice(1)] : arrowEffect ? [type, ...kids(arrowTail).slice(1)] : hasEffect ? kids(type) : [type];
         const prefix = this.seq(children.slice(0, typeIndex), parentKind);
-        const resultDoc = arrowEffect ? this.printArrowType(result as ParserRuleContext, true) : this.print(result);
+        const resultDoc = arrowEffect && typeAndEffect.length === 1 ? this.printArrowType(result as ParserRuleContext, true) : this.print(result);
         const parts: Doc[] = [resultDoc];
         if (hasEffect) parts.push(this.seq([slash, effect], "EffectAnnotatedType"));
         parts.push(...clauses.map((clause) => this.print(clause)));
