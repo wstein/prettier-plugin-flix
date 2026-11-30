@@ -112,6 +112,15 @@ const SELF_SPACED = new Set(["DeclPrefix", "AnnotationList", "ModifierList"]);
 const BLANK_AFTER_BRACE = new Set(["ModDeclaration", "TraitDeclaration", "InstanceDeclaration", "EffDeclaration", "StructDeclaration"]);
 const DECLARATION_BLOCKS = new Set(["ModDeclaration", "TraitDeclaration", "InstanceDeclaration", "EffDeclaration"]);
 
+type CachedBlock = {
+    doc: Doc;
+    consumed: number[];
+    lineStart: number[];
+    handlerOpeners: number[];
+    alignment: boolean;
+};
+type BlockDocCache = WeakMap<Map<number, TokenInfo>, WeakMap<Node, Map<string, CachedBlock>>>;
+
 export class Printer {
     hasAlignmentCandidates = false;
     private flat = 0;
@@ -142,6 +151,7 @@ export class Printer {
         private printWidth: number,
         private tabWidth: number,
         private alignmentIndent?: ReadonlyMap<number, number>,
+        private readonly blockDocs: BlockDocCache = new WeakMap(),
     ) {
         const L = grammarForId(root.grammarId).Lexer;
         this.L = L;
@@ -954,7 +964,7 @@ export class Printer {
     }
 
     private forkPrinter(): Printer {
-        const printer = new Printer(this.root, this.printWidth, this.tabWidth, this.alignmentIndent);
+        const printer = new Printer(this.root, this.printWidth, this.tabWidth, this.alignmentIndent, this.blockDocs);
         printer.flat = this.flat;
         printer.forceVerticalBlocks = this.forceVerticalBlocks;
         printer.softTrailBreaks = this.softTrailBreaks;
@@ -1009,7 +1019,7 @@ export class Printer {
             case "OperationArrowType": return this.printArrowType(n);
             case "Statement": return this.printStatement(n);
             case "UseExpr": return this.printUseExpr(n);
-            case "Block": return this.printBlock(n);
+            case "Block": return this.isPipeCallbackBlock(n) ? this.printCachedBlock(n) : this.printBlock(n);
             case "MatchLambdaExpr": return this.printMatchLambda(n);
             case "IfExpr": return this.printIf(n);
             case "ForeachExpr": return this.printForeach(n);
@@ -1109,6 +1119,61 @@ export class Printer {
     private isMultiStatement(n: ParserRuleContext): boolean {
         const parts = this.statementParts(n);
         return parts.length > 1 || (parts.length === 1 && ["LetExpr", "LocalDefExpr", "UseExpr"].includes(kind(parts[0].expr)));
+    }
+
+    /** Only callback blocks in a single-argument pipeline are printed in both alternatives. */
+    private isPipeCallbackBlock(n: Node): boolean {
+        const primary = n.parent as Node | null;
+        const expression = primary?.parent as Node | null;
+        const lambda = expression?.parent as Node | null;
+        const argument = lambda?.parent as Node | null;
+        const args = argument?.parent as Node | null;
+        const call = args?.parent as Node | null;
+        const pipe = call?.parent as Node | null;
+        if (!pipe) return false;
+        const parts = this.compactPipeParts(pipe);
+        return !!parts && parts.body === expression;
+    }
+
+    /** Reuse a block document across alternative printers with the same relevant state. */
+    private printCachedBlock(n: ParserRuleContext): Doc {
+        // A Block always has opening and closing terminals in the grammar.
+        const first = firstTerm(n)!.symbol.tokenIndex;
+        const last = lastTerm(n)!.symbol.tokenIndex;
+        let roots = this.blockDocs.get(this.root.info);
+        if (!roots) {
+            roots = new WeakMap();
+            this.blockDocs.set(this.root.info, roots);
+        }
+        let entries = roots.get(n);
+        if (!entries) {
+            entries = new Map();
+            roots.set(n, entries);
+        }
+        const relevant = (set: Set<number>): string => [...set].filter((index) => index >= first && index <= last).sort((a, b) => a - b).join(",");
+        const key = [this.flat > 0, this.forceVerticalBlocks > 0, this.softTrailBreaks > 0,
+            this.matchGuardStart?.symbol.tokenIndex ?? -1, relevant(this.consumed),
+            relevant(this.lineStart), relevant(this.handlerArgumentOpeners)].join("|");
+        const cached = entries.get(key);
+        if (cached) {
+            cached.consumed.forEach((index) => this.consumed.add(index));
+            cached.lineStart.forEach((index) => this.lineStart.add(index));
+            cached.handlerOpeners.forEach((index) => this.handlerArgumentOpeners.add(index));
+            this.hasAlignmentCandidates ||= cached.alignment;
+            return cached.doc;
+        }
+        const consumed = new Set(this.consumed);
+        const lineStart = new Set(this.lineStart);
+        const handlerOpeners = new Set(this.handlerArgumentOpeners);
+        const value = this.printBlock(n);
+        entries.set(key, {
+            doc: value,
+            consumed: [...this.consumed].filter((index) => !consumed.has(index)),
+            lineStart: [...this.lineStart].filter((index) => !lineStart.has(index)),
+            handlerOpeners: [...this.handlerArgumentOpeners].filter((index) => !handlerOpeners.has(index)),
+            alignment: this.hasAlignmentCandidates,
+        });
+        return value;
     }
 
     private printBlock(n: ParserRuleContext): Doc {
