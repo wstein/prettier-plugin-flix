@@ -1471,7 +1471,12 @@ export class Printer {
             !this.hasLineTrail(arrow) && f && !this.hasComment(f, true)) {
             return this.printParYield(body as ParserRuleContext, true);
         }
-        const compact = kind(arrow.parent as Node) === "LetExpr" &&
+        const binding = arrow.parent as Node;
+        const bindingStart = firstTerm(binding);
+        // A comment before `let` may move from the preceding token to `let` on
+        // the second pass. Keep the ordinary layout when it attaches to `let`.
+        const commentBeforeBinding = bindingStart && this.hasComment(bindingStart);
+        const compact = kind(binding) === "LetExpr" && !commentBeforeBinding &&
             this.compactPipeParts(body) && !this.subtreeHasComment(body) && !this.hasComment(arrow)
             ? this.forkPrinter().compactPipeDoc(body) : undefined;
         const d = this.print(this.ls(body));
