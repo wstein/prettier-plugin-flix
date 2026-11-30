@@ -217,3 +217,11 @@ test("Flix 0.81 keeps operation arrow effect layout across versions", async () =
         assert.equal(await fmt(source, { flixVersion: "0.81.0", printWidth }), await fmt(source, { flixVersion: "0.80.0", printWidth }));
     }
 });
+
+test("Flix 0.81 prints unary effect complement consistently in functions and operations", async () => {
+    const source = "def f(): Unit \\ ~ IO = ()\neff E { def op(): Int32 -> Int32 \\ ~ IO }\n";
+    const expected = "def f(): Unit \\ ~IO = ()\neff E { def op(): Int32 -> Int32 \\ ~IO }\n";
+    const output = await fmt(source, { flixVersion: "0.81.0" });
+    assert.equal(output, expected);
+    assert.equal(await fmt(output, { flixVersion: "0.81.0" }), output);
+});
