@@ -277,9 +277,10 @@ the pipeline and callback head on the binding line, breaking after the arrow.
 Nested callbacks follow the same layout when their heads fit. A line comment
 on the callback arrow stays with it when the whole line fits, including an
 inline block comment before the arrow; otherwise the pipeline step moves to the
-next line. A doc comment uses one space and keeps the closing parenthesis on
-its own line. If the step does not fit, a direct definition-block binding may
-keep the call opener on the binding line and move the lambda head below it.
+next line. A doc comment, or a single-line block comment followed by an authored
+newline, uses one space and keeps the closing parenthesis on its own line. If
+the step does not fit, a binding in a definition or nested `if` block may keep
+the call opener on the binding line and move the lambda head below it.
 Other comments and narrower widths use the ordinary pipeline layout.
 [Callback fixture](../test/fixtures/expressions/compact-pipe-lambda.md)
 
