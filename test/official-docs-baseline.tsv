@@ -27,8 +27,8 @@ book.advanced-features.checked-casts.checked-effect-casts-02	layout-change	wrapp
 book.advanced-features.checked-casts.checked-type-casts	unchanged	-	6bd682b19a3e6f0079367101b12c7840da9511476fa5a18e69136d05e19325e5	-
 book.advanced-features.checked-casts.checked-type-casts-02	unchanged	-	c261f5b8740269f1098f43514dc3c0533f2421b624891afeb94411c80cd8bdef	-
 book.advanced-features.checked-casts.checked-type-casts-03	layout-change	spacing	17d3b4e6480d066911b30319b6ba3e623a88fb782de8c5aec61c3c2437141356	manual
-book.advanced-features.checked-casts.function-types	needs-context	-	883379644571151a0f992b424d27f21c8a7c26aba844c0f3e996f35c2079e4db	-
-book.advanced-features.checked-casts.function-types-02	needs-context	-	3242dea6d24aa972c6499af5c213a74a39507746e16b28744cfdfb772ce2b6d2	-
+book.advanced-features.checked-casts.function-types	needs-context	-	5b3d51c169261fb9afd60a1a3555b29ffe260005ead40fd543b48ff307b6f8c8	-
+book.advanced-features.checked-casts.function-types-02	needs-context	-	24d1c719852d1ce980afe8a617604ecd23b965900a7ff11e6ef34ed5f8d0534e	-
 book.advanced-features.purity-reflection.purity-reflection	layout-change	wrapping	643866c5f81b373ab314026749826f3e48adf1b0c870dfc5908b7d8ca76b3a17	manual
 book.advanced-features.termination-checking.calling-other-functions	unchanged	-	af88a8668dc500d7cf43a6fa8d1b408f65d3dd36eadac2977e51a35f944d7589	-
 book.advanced-features.termination-checking.calling-other-functions-02	unchanged	-	7614949502c135c654c52feec2360cf4d9d6362be521d5ef1911b30ce3b2dd1d	-
