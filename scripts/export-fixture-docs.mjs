@@ -12,6 +12,7 @@ import {
 import { DEFAULT_FLIX_VERSION, SUPPORTED_FLIX_VERSIONS, defaultOptions } from "../dist/index.js";
 import { EXAMPLE_PRINT_WIDTH, findFixtures, loadFixture, optionsFor, relativeTo } from "../test/fixture.mjs";
 import { fmt } from "../test/lib.mjs";
+import { variantPresentation } from "./catalog-variant.mjs";
 
 const root = fileURLToPath(new URL("../test/fixtures", import.meta.url));
 const destination = new URL("../docs/data/", import.meta.url);
@@ -68,26 +69,14 @@ const highlight = (code) => highlighter.codeToHtml(code, {
 
 
 function describeOptions(fixture, block) {
-    const defaults = { ...defaultOptions, printWidth: EXAMPLE_PRINT_WIDTH, useTabs: false };
+    const defaults = { ...defaultOptions, printWidth: EXAMPLE_PRINT_WIDTH, useTabs: false, flixVersion: DEFAULT_FLIX_VERSION };
     const base = { ...defaults, ...optionsFor(fixture, fixture.outputs[0]) };
     const configured = optionsFor(fixture, block);
     const effective = { ...defaults, ...configured };
-    const notes = [];
-    if (effective.printWidth !== base.printWidth) {
-        notes.push(block.code === fixture.outputs[0].code
-            ? `Same layout as at ${base.printWidth} columns.`
-            : `Changes the preferred line width from ${base.printWidth} to ${effective.printWidth} columns.`);
-    }
-    if (effective.tabWidth !== base.tabWidth) {
-        notes.push(`Changes each indentation level from ${base.tabWidth} to ${effective.tabWidth} columns.`);
-    }
-    if (effective.useTabs !== base.useTabs) {
-        notes.push(effective.useTabs ? "Uses tabs for indentation." : "Uses spaces for indentation.");
-    }
     return {
         options: Object.entries({ printWidth: defaults.printWidth, ...configured })
             .map(([key, value]) => `${key}: ${value}`).join(", "),
-        note: notes.join(" "),
+        ...variantPresentation(base, effective, block.code === fixture.outputs[0].code),
         playgroundCompatible: effective.tabWidth === playgroundIndentation.tabWidth &&
             effective.useTabs === playgroundIndentation.useTabs,
     };

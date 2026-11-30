@@ -51,15 +51,15 @@
   {{ end }}
   {{ range $index, $variant := after 1 .outputs }}
   <details>
-    <summary>Alternate Prettier output{{ if gt (len $.fixture.outputs) 2 }} {{ add $index 2 }}{{ end }}</summary>
+    <summary>{{ if $variant.widthOnly }}Output at {{ $variant.width }} columns{{ else }}Alternate Prettier output{{ if gt (len $.fixture.outputs) 2 }} {{ add $index 2 }}{{ end }}{{ end }}</summary>
     <figure class="code-sample">
-      <figcaption class="fixture-variant-caption">
-        <code class="fixture-variant-setting">{{ $variant.options }}</code>
+      {{ if or (not $variant.widthOnly) $variant.playgroundCompatible }}<figcaption class="fixture-variant-caption{{ if $variant.widthOnly }} fixture-variant-caption--width{{ end }}">
+        {{ if not $variant.widthOnly }}<code class="fixture-variant-setting">{{ $variant.options }}</code>{{ end }}
         {{ with $variant.note }}<p class="fixture-variant-description">{{ . }}</p>{{ end }}
         {{ if $variant.playgroundCompatible }}
         <a class="fixture-variant-link" href="{{ $playground }}?{{ querify "fixture" $.fixture.path "variant" (add $index 1) | safeURL }}">Open with these settings <span aria-hidden="true">↗</span></a>
         {{ end }}
-      </figcaption>
+      </figcaption>{{ end }}
       {{ $variant.html | safeHTML }}
     </figure>
   </details>
