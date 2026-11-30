@@ -194,6 +194,7 @@ test("Flix 0.81 preserves operation arrow effects and kind ascriptions", async (
     for (const source of [
         "def f(x: Int32): Int32 \\ IO = x\n",
         "def f(x: Int32): Int32 -> Int32 \\ IO = ???\n",
+        "def f(): Int32 -> Int32 -> Int32: Type \\ IO \\ IO = ???\n",
         "eff E { def op(): Int32 -> Int32 \\ IO }\n",
         "eff E { def op(): (Int32 -> Int32 \\ IO) }\n",
         "def f(x: a: Type): a = x\n",
