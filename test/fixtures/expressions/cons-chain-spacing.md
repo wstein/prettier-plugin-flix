@@ -1,4 +1,5 @@
 ---
+compiler: { packages: [Foo] }
 title: "Normalize list cons spacing and keep leading operators when wrapping"
 description: "List cons in expressions and patterns is spaced. List append stays spaced and use paths stay tight."
 group: "Operators"

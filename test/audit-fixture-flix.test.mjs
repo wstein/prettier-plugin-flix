@@ -1,75 +1,58 @@
-import assert from "node:assert/strict";
 import test from "node:test";
-import { STATIC_PATTERNS, prepareAuditSnippet } from "../scripts/audit-fixture-flix.mjs";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { accepts, catalog } from "../scripts/audit-fixture-flix.mjs";
+import { parseFixture } from "./fixture.mjs";
 
-function hits(code) {
-    const found = [];
-    for (const line of code.split("\n")) {
-        for (const pattern of STATIC_PATTERNS) {
-            if (pattern.test(line)) found.push(pattern.id);
-        }
+const script = "scripts/audit-fixture-flix.mjs";
+const snippet = "/case/Snippet.flix";
+const expected = [{ code: "E6518", line: 1 }];
+const diagnostic = { ...expected[0], file: snippet };
+
+test("only the expected compiler diagnostic on the snippet satisfies an error fixture", () => {
+    const check = (diagnostics) => accepts({ ok: !diagnostics.length, diagnostics }, expected, snippet);
+    assert.ok(check([diagnostic]));
+    for (const change of [{ file: "/case/Color.flix" }, { line: 2 }, { code: "E0000" }]) {
+        assert.equal(check([{ ...diagnostic, ...change }]), false);
+        assert.equal(check([diagnostic, { ...diagnostic, ...change }]), false);
     }
-    return found;
-}
+    assert.equal(check([]), false);
+    assert.throws(() => accepts({ ok: false, diagnostics: [] }, undefined, snippet), /verdict/);
+});
 
-test("prepareAuditSnippet leaves untyped handler params unbound of _value rewrite", () => {
-    const src = `eff Ask {
-    def ask(): Int32
-}
-def f(): Int32 =
-    run { Ask.ask() } with handler Ask {
-        def ask(k) = k(1)
-        def tell(msg, k) = { println(msg); k() }
+test("groups are discoverable before starting Java and unknown groups fail", () => {
+    const options = { encoding: "utf8", env: { ...process.env, FLIX_AUDIT_JAR: "/missing.jar" } };
+    const output = execFileSync(process.execPath, [script, "--list-groups"], options);
+    assert.match(output, /^expressions\/record-field-alignment 2$/m);
+    assert.match(output, /^errors \d+$/m);
+    const invalid = spawnSync(process.execPath, [script, "--group", "unknown"], options);
+    assert.equal(invalid.status, 2);
+    assert.match(invalid.stderr, /Unknown group/);
+});
+
+test("a stub environment is explicit and cannot refer outside its directory", () => {
+    const { fixture } = catalog().find(entry => entry.file.endsWith("/align-record-access-call.md"));
+    assert.deepEqual(fixture.meta.compiler.stubs, ["ball", "color"]);
+    const source = fixture.lines.join("\n");
+    for (const value of ["../color", "ball", "123"]) {
+        assert.throws(() => parseFixture(source.replace("[ball, color]", `[ball, ${value}]`)), /invalid compiler stubs/);
     }
-`;
-    const { code, locals } = prepareAuditSnippet(src);
-    assert.match(code, /\bdef ask\(k\) = k\(1\)/);
-    assert.match(code, /\bdef tell\(msg, k\) =/);
-    assert.doesNotMatch(code, /k_value/);
-    assert.doesNotMatch(locals, /\bk_value\b/);
-    assert.doesNotMatch(locals, /\bdef k\b/);
 });
 
-test("prepareAuditSnippet still rewrites free pipeline values to name()", () => {
-    const { code, locals } = prepareAuditSnippet("def main(): Unit = { a |> println }");
-    assert.match(code, /\ba\(\)\s*\|>/);
-    assert.match(locals, /\bdef a\(\): Int32 = 0/);
-});
-
-test("prepareAuditSnippet wraps untyped ordinary def expressions for Unit return", () => {
-    const { code } = prepareAuditSnippet("def f() = 1 + 2\n");
-    assert.match(code, /\bdef f\(\): Unit =\s*\{\s*let _audit = \(1 \+ 2\); \(\) \}/);
-});
-
-test("prepareAuditSnippet does not wrap already-ascribed defs", () => {
-    const { code } = prepareAuditSnippet("def f(): Int32 = 1\n");
-    assert.match(code, /\bdef f\(\): Int32 = 1/);
-    assert.doesNotMatch(code, /discard/);
-});
-
-test("prepareAuditSnippet unshadows outer def when body calls same name with args", () => {
-    const { code, locals } = prepareAuditSnippet("def f() = { let x = a |> f(x -> g(x)); x }\n");
-    assert.match(code, /\bdef _audit_f\(\): Unit =/);
-    assert.match(locals, /\bdef f\(/);
-    assert.match(locals, /\bdef a\(\)/);
-    assert.match(locals, /\bdef g\(/);
-});
-
-test("static patterns flag misplaced Flixdoc after an arrow", () => {
-    assert.deepEqual(
-        hits("def f() = { let x = a |> f(x -> /// note\n g(x)); x }"),
-        ["trailing-flixdoc-on-code", "flixdoc-after-arrow"],
-    );
-});
-
-test("static patterns flag trailing Flixdoc on a definition body", () => {
-    assert.deepEqual(hits("def lone(): Int32 = 4 ///"), ["trailing-flixdoc-on-code"]);
-});
-
-test("static patterns flag Flixdoc after an opening brace", () => {
-    assert.deepEqual(hits("enum Doc { /// Documentation."), ["trailing-flixdoc-on-code", "flixdoc-after-open-brace"]);
-});
-
-test("leading Flixdoc and //// are not flagged", () => {
-    assert.deepEqual(hits("/// Documentation\ndef documented(): Int32 = 6\ndef a(): Int32 = 1 //// Four\n"), []);
+test("the compiler checks input and output independently and scopes companion sources", {
+    skip: !process.env.FLIX_AUDIT_JAR && "set FLIX_AUDIT_JAR to the 0.81.0 JAR",
+}, async () => {
+    const { checkCases } = await import("../scripts/audit-fixture-flix.mjs");
+    const example = { file: "color.md", section: "Input", code: "def f(): Int32 = Color.white()\n",
+        packages: [], stubs: ["color"] };
+    const result = await checkCases([
+        example,
+        { ...example, section: "Output", code: "def f(): Int32 = Color.white(,)\n" },
+        { ...example, file: "missing.md", stubs: [] },
+        { ...example, file: "recursive.md", stubs: [], code: "def recur(x: Int32): Int32 = if (x == 0) 0 else recur(x - 1)\n" },
+    ], process.env.FLIX_AUDIT_JAR);
+    assert.deepEqual(result.failures.map(item => [item.file, item.section]), [
+        ["color.md", "Output"], ["missing.md", "Input"],
+    ]);
+    assert.ok(result.failures[1].diagnostics.some(d => d.message.includes("Color.white")));
 });

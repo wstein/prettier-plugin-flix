@@ -34,7 +34,7 @@ import { compareFlixVersions } from "../docs/assets/js/playground-example-versio
 export const STATUSES = ["pass", "todo", "error"];
 const META_KEYS = new Set([
     "title", "description", "group", "showcase", "minVersion", "maxVersion",
-    "options", "status", "issue", "message", "source", "tags", "flixFormat", "flixFormatInvalid",
+    "compiler", "options", "status", "issue", "message", "source", "tags", "flixFormat", "flixFormatInvalid",
 ]);
 const OPTION_TYPES = {
     printWidth: "number",
@@ -142,6 +142,24 @@ export function parseFixture(text, file = "<fixture>") {
     }
     meta.status ??= "pass";
     if (!STATUSES.includes(meta.status)) fail(file, 2, `status must be one of ${STATUSES.join(", ")}`);
+    if ("compiler" in meta) {
+        const c = meta.compiler;
+        if (!c || typeof c !== "object" || Array.isArray(c) || Object.keys(c).some(k => !["version", "stubs", "packages", "errors"].includes(k))) {
+            fail(file, 2, "compiler must be a mapping with version, stubs, packages or errors");
+        }
+        if ("version" in c && (typeof c.version !== "string" || !FLIX_VERSION.test(c.version))) {
+            fail(file, 2, "compiler.version must be an exact version");
+        }
+        for (const key of ["stubs", "packages"]) {
+            if (key in c && (!Array.isArray(c[key]) ||
+                c[key].some(id => typeof id !== "string" || !/^[a-zA-Z][a-zA-Z0-9-]*$/.test(id)) ||
+                new Set(c[key]).size !== c[key].length)) fail(file, 2, `invalid compiler ${key}`);
+        }
+        if ("errors" in c && (meta.status !== "error" || !Array.isArray(c.errors) || !c.errors.length ||
+            c.errors.some(e => !e || !/^E[0-9]+$/.test(e.code) || !Number.isSafeInteger(e.line) || e.line < 1))) {
+            fail(file, 2, "compiler.errors needs expected diagnostic codes and snippet line numbers on an error fixture");
+        }
+    }
     if ("options" in meta) checkOptions(file, 2, meta.options);
     else meta.options = {};
 

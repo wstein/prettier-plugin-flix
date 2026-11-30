@@ -91,3 +91,52 @@ The comparison needs a Java 21 JDK and launches one JVM for all selected fixture
 The fixture catalog groups related Markdown fixtures on a chapter page. Each chapter has links to its cases, short descriptions, expected Prettier output, and available Flix formatter references. The Comments chapter groups related cases using the optional `group` field in the fixture front matter. A positive `showcase` order includes the same case on the Before and after page. Shiki highlights Flix at build time using the vendored [Flix 0.80 grammar from flix-textmate](https://github.com/wstein/flix-textmate/blob/23d12e36d33f1d20c0fa779188cc4a2121da8c4e/syntaxes/flix.tmLanguage.json).
 
 Install Hugo 0.154.5 and run `npm ci` and `npm run docs:build` to generate the site in `docs/public/`. Build inputs come from the same Markdown files as the formatter tests. GitHub Actions builds the catalog on pull requests and deploys it to GitHub Pages from `main`.
+
+## Check fixture groups with Flix 0.81.0
+
+After `npm ci`, list the groups, then run one chapter or one of its named subgroups:
+
+```sh
+npm run audit:fixture-flix -- --list-groups
+npm run audit:fixture-flix -- --group options
+npm run audit:fixture-flix -- --group expressions/record-field-alignment
+npm run audit:fixture-flix -- --group errors
+```
+
+The list counts Markdown fixtures. The report counts code blocks. By default Flix checks the
+input and **each expected output** as separate source files. Every variant of a fixture gets the
+same dependencies. `--inputs-only` helps triage source examples first. Omit `--group` to check
+the whole catalog. For machine-readable output, run
+`npm run --silent audit:fixture-flix -- --group whitespace --json`.
+Exit status 0 means the selected blocks matched expectations, 1 means mismatches, and 2 means
+the audit could not complete. Version-incompatible blocks are listed separately in the JSON report.
+
+The task needs a Java 21 JDK and downloads the pinned version of flix.jar on first use.
+Set `FLIX_AUDIT_JAR` to use an existing release JAR. The driver invokes `Flix.check()` with the
+standard library. This covers parsing, name resolution and type checking. JVM code generation
+and execution are separate checks.
+
+### Adopt a group
+
+1. Run the group with the standard library. Read the first failing input before changing its outputs.
+2. Supply missing declarations in small, reusable environments. For example, the record-field
+   fixtures share these frontmatter settings:
+
+   ```yaml
+   compiler:
+     version: "0.81.0"
+     stubs: [ball, color]
+   ```
+
+   Each name selects the `.flix` files in `test/compiler-stubs/<name>/`. For package-qualified
+   imports use `compiler: { packages: [Foo] }`. The audit builds the test archive from
+   `test/compiler-stubs/packages/Foo/` and mounts it only for fixtures requesting it.
+   The package repository ID follows `github:prettier-plugin-flix/foo-stub` for the `Foo` mount.
+3. Re-run the group including outputs. A failing output beside a passing input is a formatter
+   regression candidate. A failing input reports the source issue independently of formatting.
+   Keep the code that exercises the layout in the Markdown. The runner passes its fenced text
+   directly to Flix, including comments and line endings.
+4. For an intentional syntax error, keep `status: error` and pin the compiler diagnostic in
+   frontmatter, e.g. `compiler: { errors: [{ code: E6518, line: 1 }] }`. The line is relative
+   to the code fence. Unexpected acceptance, an additional unrelated diagnostic, an error in a
+   stub, or a compiler crash fails the audit.

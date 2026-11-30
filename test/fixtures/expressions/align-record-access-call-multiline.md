@@ -1,6 +1,8 @@
 ---
 title: Align multiline record fields with access and call values
 description: Record field separators align when short selections and calls fit.
+group: "Record field alignment"
+compiler: { version: "0.81.0", stubs: [ball, color] }
 options: { printWidth: 80 }
 ---
 
