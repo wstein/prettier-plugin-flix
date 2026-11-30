@@ -1,6 +1,7 @@
 ---
 title: "Choose over a restrictable enum"
 group: "Additional language constructs"
+compiler: { stubs: [restrictable-expr] }
 source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Def.ChooseStar.Simple.flix#L97"
 ---
 
