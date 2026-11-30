@@ -35,7 +35,7 @@ export async function measureFormatterBundle(dir, formatterAsset) {
     const sharedNames = [formatterAsset, ...chunkNames];
     const shared = await sizeOf(sharedNames);
     const grammars = {};
-    for (const pin of ["079", "080"]) {
+    for (const pin of ["079", "080", "081"]) {
         const names = files.filter((name) => name.startsWith(`grammar-${pin}-`)).sort();
         grammars[pin] = {
             names,
@@ -47,7 +47,7 @@ export async function measureFormatterBundle(dir, formatterAsset) {
 
 /** Fail when both grammars are eager or a selected grammar exceeds the budget. */
 export function assertLazyGrammarBudget({ shared, grammars }) {
-    for (const pin of ["079", "080"]) {
+    for (const pin of ["079", "080", "081"]) {
         const grammar = grammars[pin];
         assert.equal(
             grammar.names.length,

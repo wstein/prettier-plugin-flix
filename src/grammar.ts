@@ -2,6 +2,7 @@ import type { CharStream, Lexer, Parser } from "antlr4ng";
 import type { FlixGrammarId } from "./flix-version.js";
 import { grammar79 } from "./grammar-079.js";
 import { grammar80 } from "./grammar-080.js";
+import { grammar81 } from "./grammar-081.js";
 
 /** Constructor + static token type constants for a generated Flix lexer. */
 export type FlixLexerClass = {
@@ -127,6 +128,7 @@ export type FlixGrammar = {
 const GRAMMARS: Record<FlixGrammarId, FlixGrammar> = {
     "flix-0.79.0": grammar79,
     "flix-0.80.0": grammar80,
+    "flix-0.81.0": grammar81,
 };
 
 /** Resolve a generated lexer/parser bundle for a grammar id. */

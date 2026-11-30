@@ -18,14 +18,15 @@ const cases = [
 for (const [title, fixture, original, replacement, expected] of cases) {
     test(`fixture mutation: ${title}`, () => {
         const path = fileURLToPath(new URL(`./fixtures/${fixture}.md`, import.meta.url));
-        const { input, outputs } = loadFixture(path);
-        const before = fingerprint(input.code);
+        const { input, outputs, meta } = loadFixture(path);
+        const version = meta.options?.flixVersion;
+        const before = fingerprint(input.code, version);
         const good = outputs[0].code;
         assert.deepEqual(before.errors, []);
-        assert.deepEqual(programProblems(before, fingerprint(good)), []);
+        assert.deepEqual(programProblems(before, fingerprint(good, version)), []);
         const mutated = good.replace(original, replacement);
         assert.notEqual(mutated, good, "mutation must change the fixture");
-        assert.match(programProblems(before, fingerprint(mutated)).join("\n"), expected);
+        assert.match(programProblems(before, fingerprint(mutated, version)).join("\n"), expected);
     });
 }
 

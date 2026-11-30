@@ -52,7 +52,7 @@ test("parseFlix and the Prettier parser hand-off accept both supported versions"
     const v80 = parseFlix(sample, { flixVersion: "0.80.0" });
     const v79 = parseFlix(sample, { flixVersion: "0.79.0" });
     assert.equal(omitted.type, "flix-root");
-    assert.equal(omitted.grammarId, "flix-0.80.0");
+    assert.equal(omitted.grammarId, "flix-0.81.0");
     assert.equal(omitted.flixVersion, "0.81.0");
     assert.equal(v80.grammarId, "flix-0.80.0");
     assert.equal(v79.grammarId, "flix-0.79.0");
@@ -158,9 +158,9 @@ test("fingerprint preserves tokens and tree shape under flixVersion 0.79.0", asy
     assert.notEqual(fingerprint(source).errors.length, 0);
 });
 
-test("Flix 0.81 uses the 0.80 grammar through the public formatter", async () => {
+test("Flix 0.81 uses its own grammar through the public formatter", async () => {
     assert.equal(resolveFlixVersion("0.81.0"), "0.81.0");
-    assert.equal(grammarIdForVersion("0.81.0"), "flix-0.80.0");
+    assert.equal(grammarIdForVersion("0.81.0"), "flix-0.81.0");
     const source = "val n: Int32 = 1\n";
     const output = await fmt(source, { flixVersion: "0.81.0" });
     assert.equal(output, await fmt(output, { flixVersion: "0.81.0" }));
@@ -180,12 +180,23 @@ def readWrite(a: Array[Int32, r]): Unit \u005c Read[r] + Write[r] = ???
     assert.equal(await fmt(output, { flixVersion: "0.81.0" }), output);
 });
 
-// Parser2 rejects these inputs in Flix 0.81, but the shared 0.80 grammar
-// currently accepts them. Pin this limitation until the grammar is updated.
-test("Flix 0.81 shared grammar accepts two compiler-invalid declarations", async () => {
+test("Flix 0.81 rejects compiler-invalid declarations", () => {
     for (const source of [
         "enum E(Int32) { case C }\n",
         "eff E { def op(): Unit \\ IO }\n",
+    ]) {
+        assert.throws(() => parseFlix(source, { flixVersion: "0.81.0" }), SyntaxError);
+        assert.doesNotThrow(() => parseFlix(source, { flixVersion: "0.80.0" }));
+    }
+});
+
+test("Flix 0.81 preserves operation arrow effects and kind ascriptions", async () => {
+    for (const source of [
+        "def f(x: Int32): Int32 \\ IO = x\n",
+        "def f(x: Int32): Int32 -> Int32 \\ IO = ???\n",
+        "eff E { def op(): Int32 -> Int32 \\ IO }\n",
+        "eff E { def op(): (Int32 -> Int32 \\ IO) }\n",
+        "def f(x: a: Type): a = x\n",
     ]) {
         const output = await fmt(source, { flixVersion: "0.81.0" });
         assert.deepEqual(programProblems(fingerprint(source, "0.81.0"), fingerprint(output, "0.81.0")), []);

@@ -1,6 +1,8 @@
 ---
 title: Wrap at signature boundaries
 description: "Keep a short return type, record or effect set together when a clause can move to a continuation line."
+maxVersion: "0.80.0"
+options: { flixVersion: "0.80.0" }
 ---
 
 ## Input

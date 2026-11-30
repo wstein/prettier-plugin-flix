@@ -11,12 +11,12 @@ export const DEFAULT_FLIX_VERSION: FlixVersion = "0.81.0";
  * Versions with the same grammar can share an id and generated tree under
  * `src/generated/<id>/`.
  */
-export type FlixGrammarId = "flix-0.79.0" | "flix-0.80.0";
+export type FlixGrammarId = "flix-0.79.0" | "flix-0.80.0" | "flix-0.81.0";
 
 const GRAMMAR_BY_VERSION: Record<FlixVersion, FlixGrammarId> = {
     "0.79.0": "flix-0.79.0",
     "0.80.0": "flix-0.80.0",
-    "0.81.0": "flix-0.80.0",
+    "0.81.0": "flix-0.81.0",
 };
 
 function supportedList(): string {
