@@ -143,7 +143,14 @@ test("the published worker loads the published formatter and replies to requests
     try {
         await import(workerUrl);
         await receive({ data: { id: 7, asset: formatterAsset, source: "def worker():Int32=7", options: {} } });
-        assert.deepEqual(await reply.promise, { id: 7, output: "def worker(): Int32 = 7\n" });
+        const result = await reply.promise;
+        assert.equal(result.id, 7);
+        assert.equal(result.output, "def worker(): Int32 = 7\n");
+        assert.ok(result.anchors?.length > 1, "worker must return token anchors");
+        assert.deepEqual(result.anchors[0], [0, 0]);
+        assert.ok(result.anchors.every(([source, output], index) => index === 0 ||
+            (source >= result.anchors[index - 1][0] && output >= result.anchors[index - 1][1])));
+
     } finally {
         delete globalThis.self;
     }
