@@ -7,7 +7,7 @@ description: "Each definition gets its own line inside the module, with consiste
 
 ```flix
 mod M{pub def add(x:Int32,y:Int32):Int32=x+y
-def id(x:a):a=x}
+pub def id(x:a):a=x}
 ```
 
 ## Output
@@ -15,6 +15,6 @@ def id(x:a):a=x}
 ```flix
 mod M {
     pub def add(x: Int32, y: Int32): Int32 = x + y
-    def id(x: a): a = x
+    pub def id(x: a): a = x
 }
 ```
