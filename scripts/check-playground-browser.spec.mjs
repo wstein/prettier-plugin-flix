@@ -1038,6 +1038,39 @@ test("diff, copy, use formatted, invalid width and unrecoverable input stay in s
     await expect(status).toBeEmpty();
 });
 
+for (const failure of ["load", "timeout"]) {
+    test(`an embedded baked preview survives an anchor refresh ${failure}`, async ({ page }) => {
+        await page.addInitScript((failure) => {
+            window.Worker = class extends EventTarget {
+                postMessage(request) {
+                    if (failure === "load") queueMicrotask(() => {
+                        this.dispatchEvent(new MessageEvent("message", { data: { id: request.id, failure } }));
+                        if (request.source.includes("/* still first */")) window.anchorRefreshFailed = true;
+                    });
+                    else if (request.source.includes("/* still first */")) this.hasTarget = true;
+                }
+                terminate() {
+                    if (this.hasTarget) window.anchorRefreshFailed = true;
+                }
+            };
+        }, failure);
+        await page.goto(siteUrl + "comments/#trailing-block-comment");
+        const fixture = page.locator("#trailing-block-comment [data-embedded-playground]");
+        const baked = await fixture.evaluate(el => JSON.parse(el.dataset.initial));
+        await expect.poll(() => page.evaluate(() => window.anchorRefreshFailed), { timeout: 12000 }).toBe(true);
+        const preview = fixture.getByRole("textbox", { name: "Preview" });
+        await expect(preview.locator(".cm-line")).toHaveText(baked.output.split("\n"));
+        await expect(fixture.locator(".playground-copy")).toBeEnabled();
+        await expect(fixture.locator(".playground-use-formatted")).toBeEnabled();
+        await fixture.getByRole("textbox", { name: "Flix input" }).fill("def changed():Int32=2");
+        await expect(fixture.locator(".playground-status")).toContainText(
+            failure === "timeout" ? "Formatting timed out" : "The formatter could not load", { timeout: 12000 });
+        await expect(preview).toHaveText("def changed():Int32=2");
+        await expect(fixture.locator(".playground-copy")).toBeDisabled();
+        await expect(fixture.locator(".playground-use-formatted")).toBeDisabled();
+    });
+}
+
 test("a timeout clears the previous preview and diff", async ({ page }) => {
     await page.addInitScript(() => {
         const Native = window.Worker;

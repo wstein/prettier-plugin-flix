@@ -137,17 +137,7 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
         }
         printWidth.removeAttribute("aria-invalid");
         printWidth.removeAttribute("aria-errormessage");
-        cancelRequest = requestFormat(playground.dataset.worker, {
-            id,
-            asset: playground.dataset.formatter,
-            source: input.view.state.doc.toString(),
-            options: {
-                printWidth: printWidth.valueAsNumber,
-                flixVersion: flixVersion?.value || playgroundDefaultFlixVersion,
-                ...playgroundIndentation,
-            },
-        }, (data) => {
-            if (signal.aborted || id !== revision) return;
+        requestPreview(id, (data) => {
             previewRevision = id;
             if (data.failure) {
                 // Drop the previous snapshot so Formatted and Diff are not stale.
@@ -164,6 +154,22 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
                 return;
             }
             displayPreview(data);
+        });
+    }
+
+    function requestPreview(id, receive) {
+        cancelRequest = requestFormat(playground.dataset.worker, {
+            id,
+            asset: playground.dataset.formatter,
+            source: input.view.state.doc.toString(),
+            options: {
+                printWidth: printWidth.valueAsNumber,
+                flixVersion: flixVersion?.value || playgroundDefaultFlixVersion,
+                ...playgroundIndentation,
+            },
+        }, (data) => {
+            if (signal.aborted || id !== revision) return;
+            receive(data);
         });
     }
 
@@ -526,9 +532,18 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
         // a successful Live preview under the wrong grammar.
         const selected = flixVersion?.value || playgroundDefaultFlixVersion;
         const bakedFor = initial.flixVersion ?? playgroundDefaultFlixVersion;
-        if (preview && selected === bakedFor) syncPreviewActions();
-        // Baked previews do not include token positions; format once to obtain them.
-        queuePreview();
+        if (preview && selected === bakedFor) {
+            syncPreviewActions();
+            // The baked output is already current. This request only enriches scroll mapping.
+            revision = ++nextRequest;
+            previewRevision = revision;
+            requestPreview(revision, (data) => {
+                if (data.anchors && data.output === preview.output) {
+                    preview.anchors = data.anchors;
+                    syncFromInput();
+                }
+            });
+        } else queuePreview();
     }
     if (select) void loadExamples();
     highlighterPromise ??= createFlixHighlighter();
