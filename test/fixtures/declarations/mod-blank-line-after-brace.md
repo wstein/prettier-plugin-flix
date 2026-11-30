@@ -10,37 +10,37 @@ options: { printWidth: 80 }
 ```flix
 mod Outer {
 
-    def a(): Int32 = 1
-    def b(): Int32 = 2
+    pub def a(): Int32 = 1
+    pub def b(): Int32 = 2
     mod Inner {
 
-        def c(): Int32 = 3
+        pub def c(): Int32 = 3
     }
 }
 mod Tight {
-    def d(): Int32 = 4
+    pub def d(): Int32 = 4
 }
 mod Comment {
 
     // first
-    def e(): Int32 = 5
+    pub def e(): Int32 = 5
 }
 mod CommentFirst {
     // first
 
-    def f(): Int32 = 6
+    pub def f(): Int32 = 6
 }
 mod Many {
 
 
 
-    def h(): Int32 = 8
+    pub def h(): Int32 = 8
 
 }
 mod Docs {
 
     /// Doc.
-    def i(): Int32 = 9
+    pub def i(): Int32 = 9
 }
 mod Empty {
 
@@ -69,10 +69,10 @@ trait Bare[a] {
 }
 instance Show2[Int32] {
 
-    pub def show(x: Int32): String = "x"
+    pub def show(_: Int32): String = "x"
 }
 instance Bare[Int32] {
-    pub def bare(x: Int32): String = "x"
+    pub def bare(_: Int32): String = "x"
 }
 eff Signal {
 
@@ -113,34 +113,34 @@ enum OnlyComment {
 ```flix
 mod Outer {
 
-    def a(): Int32 = 1
-    def b(): Int32 = 2
+    pub def a(): Int32 = 1
+    pub def b(): Int32 = 2
     mod Inner {
 
-        def c(): Int32 = 3
+        pub def c(): Int32 = 3
     }
 }
 mod Tight {
-    def d(): Int32 = 4
+    pub def d(): Int32 = 4
 }
 mod Comment {
 
     // first
-    def e(): Int32 = 5
+    pub def e(): Int32 = 5
 }
 mod CommentFirst {
     // first
 
-    def f(): Int32 = 6
+    pub def f(): Int32 = 6
 }
 mod Many {
 
-    def h(): Int32 = 8
+    pub def h(): Int32 = 8
 }
 mod Docs {
 
     /// Doc.
-    def i(): Int32 = 9
+    pub def i(): Int32 = 9
 }
 mod Empty {}
 mod BlockComment {
@@ -166,10 +166,10 @@ trait Bare[a] {
 }
 instance Show2[Int32] {
 
-    pub def show(x: Int32): String = "x"
+    pub def show(_: Int32): String = "x"
 }
 instance Bare[Int32] {
-    pub def bare(x: Int32): String = "x"
+    pub def bare(_: Int32): String = "x"
 }
 eff Signal {
 
@@ -204,34 +204,34 @@ enum OnlyComment {
 ```flix printWidth=40
 mod Outer {
 
-    def a(): Int32 = 1
-    def b(): Int32 = 2
+    pub def a(): Int32 = 1
+    pub def b(): Int32 = 2
     mod Inner {
 
-        def c(): Int32 = 3
+        pub def c(): Int32 = 3
     }
 }
 mod Tight {
-    def d(): Int32 = 4
+    pub def d(): Int32 = 4
 }
 mod Comment {
 
     // first
-    def e(): Int32 = 5
+    pub def e(): Int32 = 5
 }
 mod CommentFirst {
     // first
 
-    def f(): Int32 = 6
+    pub def f(): Int32 = 6
 }
 mod Many {
 
-    def h(): Int32 = 8
+    pub def h(): Int32 = 8
 }
 mod Docs {
 
     /// Doc.
-    def i(): Int32 = 9
+    pub def i(): Int32 = 9
 }
 mod Empty {}
 mod BlockComment {
@@ -257,10 +257,10 @@ trait Bare[a] {
 }
 instance Show2[Int32] {
 
-    pub def show(x: Int32): String = "x"
+    pub def show(_: Int32): String = "x"
 }
 instance Bare[Int32] {
-    pub def bare(x: Int32): String = "x"
+    pub def bare(_: Int32): String = "x"
 }
 eff Signal {
 
