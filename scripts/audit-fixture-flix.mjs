@@ -24,6 +24,7 @@ const run = promisify(execFile);
 const DEFAULT_BATCH = 40;
 const root = fileURLToPath(new URL("..", import.meta.url));
 const fixturesRoot = join(root, "test", "fixtures");
+const stubsRoot = join(fixturesRoot, "stubs");
 const driver = fileURLToPath(new URL("./FlixFixtureAudit.java", import.meta.url));
 const RELEASE = DEFAULT_FLIX_VERSION;
 
@@ -59,10 +60,13 @@ function parseArgs(argv) {
     const flags = new Set();
     let jar;
     let batchSize = DEFAULT_BATCH;
-    let lib = "nix";
+    // LibAll so stdlib names (List, Add.add, println, …) resolve; fixture-local
+    // names come from test/fixtures/stubs/.
+    let lib = "all";
+    let stubs = stubsRoot;
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
-        if (arg === "--json" || arg === "--docs" || arg === "--inputs-only" || arg === "--help" || arg === "-h" || arg === "--no-daemon") {
+        if (arg === "--json" || arg === "--docs" || arg === "--inputs-only" || arg === "--help" || arg === "-h" || arg === "--no-daemon" || arg === "--no-stubs") {
             flags.add(arg);
         } else if (arg === "--batch-size") {
             const raw = argv[++i];
@@ -72,6 +76,10 @@ function parseArgs(argv) {
             const raw = argv[++i];
             if (raw !== "nix" && raw !== "min" && raw !== "all") throw new Error("--lib must be nix, min, or all");
             lib = raw;
+        } else if (arg === "--stubs") {
+            const raw = argv[++i];
+            if (!raw) throw new Error("--stubs needs a directory");
+            stubs = resolve(raw);
         } else if (arg.startsWith("-")) {
             throw new Error(`unknown flag ${arg}`);
         } else if (jar) {
@@ -80,29 +88,36 @@ function parseArgs(argv) {
             jar = arg;
         }
     }
-    return { jar, flags, batchSize, lib };
+    if (flags.has("--no-stubs")) stubs = null;
+    return { jar, flags, batchSize, lib, stubs };
 }
 
 function usage() {
     return [
         "Usage: npm run audit:fixture-flix -- [<flix.jar>] [options]",
         `Checks fixture flix blocks against Flix ${RELEASE}.`,
-        "Default: one JVM daemon, one reused Flix instance, LibNix, progress on stderr.",
+        "Default: one JVM daemon, one reused Flix instance, LibAll, fixture stubs, progress on stderr.",
         "  --inputs-only   skip Output blocks",
         "  --docs          also scan docs/formatting.md flix fences",
         "  --json          print the full report as JSON on stdout",
-        "  --lib nix|min|all   stdlib level (default nix; use all for List/println etc.)",
+        "  --lib nix|min|all   stdlib level (default all)",
+        "  --stubs <dir>   companion sources + fpkg mounts (default test/fixtures/stubs)",
+        "  --no-stubs      check snippets alone (no prelude / packages)",
         "  --no-daemon     argv batches instead of stdin protocol",
         `  --batch-size N  with --no-daemon, snippets per JVM (default ${DEFAULT_BATCH})`,
     ].join("\n");
 }
 
+function stubsArgs(stubs) {
+    return stubs ? ["--stubs", stubs] : [];
+}
+
 /** Run the Java driver with stderr inherited so `[n/total] checking` is visible. */
-function runDriver(jar, version, lib, doneSoFar, total, paths) {
+function runDriver(jar, version, lib, doneSoFar, total, paths, stubs) {
     return new Promise((resolvePromise, reject) => {
         const child = spawn(
             "java",
-            ["--class-path", jar, driver, version, lib, String(doneSoFar), String(total), ...paths],
+            ["--class-path", jar, driver, version, lib, String(doneSoFar), String(total), ...stubsArgs(stubs), ...paths],
             { stdio: ["ignore", "ignore", "inherit"] },
         );
         const timer = setTimeout(() => {
@@ -260,6 +275,297 @@ function parseDiagnostics(text) {
     return errors;
 }
 
+/** Top-level `def`/`enum`/… binders in a snippet. */
+function definedNames(code) {
+    const names = new Set();
+    for (const m of code.matchAll(/\bdef\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)) names.add(m[1]);
+    for (const m of code.matchAll(/\benum\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)) names.add(m[1]);
+    for (const m of code.matchAll(/\beff\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)) names.add(m[1]);
+    for (const m of code.matchAll(/\bstruct\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)) names.add(m[1]);
+    for (const m of code.matchAll(/\bmod\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)) names.add(m[1]);
+    return names;
+}
+
+/**
+ * Names bound in the snippet (defs, params, lets, lambdas, cases). Never stub or
+ * rewrite these — only true free names get companions.
+ */
+function boundNames(code) {
+    const names = definedNames(code);
+    for (const m of code.matchAll(/\bdef\s+[A-Za-z_][A-Za-z0-9_]*\s*\(([^)]*)\)/g)) {
+        for (const p of m[1].matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*:/g)) names.add(p[1]);
+    }
+    for (const m of code.matchAll(/\blet\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)) names.add(m[1]);
+    for (const m of code.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*->/g)) names.add(m[1]);
+    for (const m of code.matchAll(/\bcase\s+([A-Za-z_][A-Za-z0-9_]*)\b/g)) names.add(m[1]);
+    return names;
+}
+
+/** Free uses of `name` outside strings/comments: call vs value (`name` / `name#`). */
+function nameUseKinds(code, name) {
+    let asCall = false;
+    let asValue = false;
+    const n = name.length;
+    let i = 0;
+    while (i < code.length) {
+        const c = code[i];
+        if (c === '"' || c === "'") {
+            const q = c;
+            i++;
+            while (i < code.length && code[i] !== q) {
+                if (code[i] === "\\" && code[i + 1] === q) i += 2;
+                else if (code[i] === "$" && code[i + 1] === "{") {
+                    // Interpolation: scan nested braces for uses.
+                    let depth = 1;
+                    i += 2;
+                    const start = i;
+                    while (i < code.length && depth > 0) {
+                        if (code[i] === "{") depth++;
+                        else if (code[i] === "}") depth--;
+                        i++;
+                    }
+                    const inner = code.slice(start, i - 1);
+                    const nested = nameUseKinds(inner, name);
+                    asCall ||= nested.asCall;
+                    asValue ||= nested.asValue;
+                } else i++;
+            }
+            i++;
+            continue;
+        }
+        if (c === "/" && code[i + 1] === "/") {
+            while (i < code.length && code[i] !== "\n") i++;
+            continue;
+        }
+        if (c === "/" && code[i + 1] === "*") {
+            i += 2;
+            while (i + 1 < code.length && !(code[i] === "*" && code[i + 1] === "/")) i++;
+            i += 2;
+            continue;
+        }
+        if (code.startsWith("def", i) && /\bdef\s+/.test(code.slice(i, i + 8))) {
+            const m = /^def\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(code.slice(i));
+            if (m) {
+                i += m[0].length;
+                continue;
+            }
+        }
+        if (code.startsWith(name, i) && !/[A-Za-z0-9_]/.test(code[i - 1] ?? "") && !/[A-Za-z0-9_]/.test(code[i + n] ?? "")) {
+            let j = i + n;
+            while (/\s/.test(code[j] ?? "")) j++;
+            // Record field label `{ x = ...}` / `, x = ...` is not a free value use.
+            const prev = code.slice(0, i).replace(/\s+$/, "");
+            if ((prev.endsWith("{") || prev.endsWith(",")) && code[j] === "=") {
+                i += n;
+                continue;
+            }
+            if (code[j] === "(") asCall = true;
+            else asValue = true;
+            i += n;
+            continue;
+        }
+        i++;
+    }
+    return { asCall, asValue };
+}
+
+/**
+ * Strip string/comment spans so a whole-token replace does not touch them.
+ * Returns segments: { text, rewrite }.
+ */
+function mapCodeSegments(code, rewriteIdent) {
+    let out = "";
+    let i = 0;
+    const apply = (chunk) => chunk.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g, (id, _m, off, s) => {
+        // Skip `def name` binders already handled elsewhere; still safe to leave.
+        const before = s.slice(Math.max(0, off - 4), off);
+        if (/\bdef\s*$/.test(before)) return id;
+        return rewriteIdent(id, off, s) ?? id;
+    });
+    while (i < code.length) {
+        const c = code[i];
+        if (c === '"' || c === "'") {
+            const q = c;
+            out += c;
+            i++;
+            while (i < code.length && code[i] !== q) {
+                if (code[i] === "\\" && i + 1 < code.length) {
+                    out += code[i] + code[i + 1];
+                    i += 2;
+                    continue;
+                }
+                if (code[i] === "$" && code[i + 1] === "{") {
+                    out += "${";
+                    i += 2;
+                    let depth = 1;
+                    const start = i;
+                    while (i < code.length && depth > 0) {
+                        if (code[i] === "{") depth++;
+                        else if (code[i] === "}") depth--;
+                        if (depth === 0) break;
+                        i++;
+                    }
+                    out += apply(code.slice(start, i));
+                    if (i < code.length) {
+                        out += "}";
+                        i++;
+                    }
+                    continue;
+                }
+                out += code[i++];
+            }
+            if (i < code.length) out += code[i++];
+            continue;
+        }
+        if (c === "/" && code[i + 1] === "/") {
+            while (i < code.length && code[i] !== "\n") out += code[i++];
+            continue;
+        }
+        if (c === "/" && code[i + 1] === "*") {
+            out += "/*";
+            i += 2;
+            while (i + 1 < code.length && !(code[i] === "*" && code[i + 1] === "/")) out += code[i++];
+            if (i + 1 < code.length) {
+                out += "*/";
+                i += 2;
+            }
+            continue;
+        }
+        // Take a run of non-string/non-comment code and rewrite idents.
+        const start = i;
+        while (i < code.length) {
+            if (code[i] === '"' || code[i] === "'") break;
+            if (code[i] === "/" && (code[i + 1] === "/" || code[i + 1] === "*")) break;
+            i++;
+        }
+        out += apply(code.slice(start, i));
+    }
+    return out;
+}
+
+const VALUE_TYPE = {
+    a: "Int32",
+    b: "Int32",
+    c: "Int32",
+    k: "Int32",
+    v: "Int32",
+    x: "Int32",
+    y: "Int32",
+    z: "Int32",
+    foo: "Int32",
+    result: "Int32",
+    ok: "Bool",
+    err: "String",
+    s: "String",
+    xs: "List[Int32]",
+    ys: "List[Int32]",
+    paths: "List[String]",
+    spec: "BallSpec",
+};
+
+const VALUE_BODY = {
+    Bool: "true",
+    String: "\"\"",
+    "List[Int32]": "Nil",
+    "List[String]": "Nil",
+    BallSpec: "{ pos = (0, 0), vel = (0, 0), r = 1 }",
+    Int32: "0",
+};
+
+/**
+ * Build per-snippet Locals + a possibly rewritten snippet.
+ * Flix 0.81 has no bare `def a: Int32 = 0`, so value-position free names are
+ * rewritten to `name()` (nullary stub). When one snippet needs both a value and
+ * a function for the same primitive, the value side gets a plain unique name
+ * (`a_value`) — no modules/namespaces.
+ */
+export function prepareAuditSnippet(code) {
+    const bound = boundNames(code);
+    const lines = ["/// Generated per-snippet locals for the fixture audit.", ""];
+    const valueRewrite = new Map(); // original name -> replacement expression (e.g. a() or a_value())
+    // Flix reads `(A, B, C) -> D -> E` as curried A -> B -> C -> D -> E.
+    const longG = /\(g\s*:\s*\(Aaaaaaaaaaaaaa,\s*Bbbbbbbbbbbbbbb,\s*Cccccccccccccc\)\s*->\s*Ddddddddddddddd\s*->\s*Eeeeeeeeeeeeee\)/.test(code);
+    if (longG && !bound.has("g")) {
+        lines.push(
+            "def g(_a: Aaaaaaaaaaaaaa): Bbbbbbbbbbbbbbb -> Cccccccccccccc -> Ddddddddddddddd -> Eeeeeeeeeeeeee =",
+            "    _b -> _c -> _d -> Eeeeeeeeeeeeee.Eeeeeeeeeeeeee",
+            "",
+        );
+    }
+
+    const names = [
+        "a", "b", "c", "f", "g", "k", "s", "v", "x", "y", "z",
+        "xs", "ys", "foo", "result", "err", "ok", "paths", "spec",
+    ];
+    for (const name of names) {
+        if (bound.has(name)) continue;
+        if (name === "g" && longG) continue;
+        if (!new RegExp(`\\b${name}\\b`).test(code)) continue;
+        const { asCall, asValue } = nameUseKinds(code, name);
+        // `\bname\b` can hit string contents; only stub real free uses.
+        if (!asCall && !asValue) continue;
+        const preferFn = name === "f" || name === "g" || (asCall && !asValue);
+        if (asCall && asValue && name !== "f") {
+            // Divergent impls in one snippet: keep `name` as the function, unique plain name for the value.
+            const valName = `${name}_value`;
+            const ty = VALUE_TYPE[name] ?? "Int32";
+            const body = VALUE_BODY[ty] ?? "0";
+            lines.push(`def ${valName}(): ${ty} = ${body}`);
+            lines.push(`def ${name}(x: a): a = x`);
+            valueRewrite.set(name, `${valName}()`);
+            continue;
+        }
+        if (preferFn || (asCall && !asValue)) {
+            lines.push(`def ${name}(x: a): a = x`);
+            continue;
+        }
+        // Value-only: stub + rewrite only for pipeline / projection forms we can
+        // safely rewrite. Bare `a + b` stays undefined rather than `Unit -> _`.
+        if (asValue) {
+            const pipeline = new RegExp(`\\b${name}\\s*(\\|\\>|>>|#)`).test(code);
+            if (!pipeline) continue;
+            const ty = VALUE_TYPE[name] ?? "Int32";
+            const body = VALUE_BODY[ty] ?? "0";
+            lines.push(`def ${name}(): ${ty} = ${body}`);
+            valueRewrite.set(name, `${name}()`);
+        }
+    }
+
+    // Narrow rewrites only — a general ident rewrite breaks type variables,
+    // record labels, and for-generators. Cover pipelines, projection, and the
+    // value side of a name that is also called as a function.
+    let rewritten = code;
+    for (const [name, repl] of valueRewrite) {
+        rewritten = mapCodeSegments(rewritten, (id, off, s) => {
+            if (id !== name) return null;
+            let j = off + id.length;
+            while (/\s/.test(s[j] ?? "")) j++;
+            if (s[j] === "(") return null;
+            if (s[j] === "|" && s[j + 1] === ">") return repl; // name |>
+            if (s[j] === ">" && s[j + 1] === ">") return repl; // name >>
+            if (s[j] === "#") return repl; // name#field
+            // Unique value name (`g_value()`): rewrite remaining non-call uses.
+            if (repl.includes("_value()")) {
+                if (s[j] === "-" && s[j + 1] === ">") return null;
+                if (s[j] === ":") return null;
+                const prev = s.slice(0, off).replace(/\s+$/, "");
+                if (prev.endsWith("{") || prev.endsWith(",")) return null;
+                if (/\b(def|let|case|for|with)\s*$/.test(prev)) return null;
+                return repl;
+            }
+            return null;
+        });
+    }
+
+    const locals = lines.length > 2 ? `${lines.join("\n")}\n` : "";
+    return { code: rewritten, locals };
+}
+
+/** @deprecated use prepareAuditSnippet */
+export function localStubSource(code) {
+    return prepareAuditSnippet(code).locals;
+}
+
 async function readCaseResult(path, item) {
     const folder = dirname(path);
     const crash = await readFile(join(folder, "crash.txt"), "utf8").catch((error) => {
@@ -283,9 +589,9 @@ async function readCaseResult(path, item) {
 }
 
 /** One JVM, one Flix instance: CHECK lines on stdin, progress on stderr. */
-async function checkWithDaemon(jar, version, lib, cases) {
+async function checkWithDaemon(jar, version, lib, cases, stubs) {
     const dir = await mkdtemp(join(tmpdir(), "fixture-flix-audit-"));
-    const child = spawn("java", ["--class-path", jar, driver, version, "--daemon", lib], {
+    const child = spawn("java", ["--class-path", jar, driver, version, "--daemon", lib, ...stubsArgs(stubs)], {
         stdio: ["pipe", "pipe", "inherit"],
     });
     const lines = stdoutLines(child.stdout);
@@ -298,12 +604,21 @@ async function checkWithDaemon(jar, version, lib, cases) {
     });
     try {
         const paths = [];
+        const checkLines = [];
         for (const [index, item] of cases.entries()) {
             const folder = join(dir, String(index));
             await mkdir(folder);
             const path = join(folder, "Snippet.flix");
-            await writeFile(path, item.code);
+            const prepared = prepareAuditSnippet(item.code);
+            await writeFile(path, prepared.code);
+            const parts = [path];
+            if (prepared.locals) {
+                const localPath = join(folder, "Locals.flix");
+                await writeFile(localPath, prepared.locals);
+                parts.push(localPath);
+            }
             paths.push(path);
+            checkLines.push(parts.join("|"));
         }
         async function readAudit() {
             for (;;) {
@@ -313,8 +628,8 @@ async function checkWithDaemon(jar, version, lib, cases) {
             }
         }
         process.stderr.write(`Daemon: ${paths.length} snippets on one Flix instance (lib=${lib})\n`);
-        for (let i = 0; i < paths.length; i++) {
-            child.stdin.write(`CHECK ${paths[i]}\n`);
+        for (let i = 0; i < checkLines.length; i++) {
+            child.stdin.write(`CHECK ${checkLines[i]}\n`);
             const reply = await readAudit();
             if (reply !== "OK" && reply !== "ERR" && reply !== "CRASH") {
                 throw new Error(`unexpected daemon reply for ${i}: ${reply}`);
@@ -332,8 +647,8 @@ async function checkWithDaemon(jar, version, lib, cases) {
     }
 }
 
-async function checkWithFlix(jar, version, cases, { batchSize, daemon, lib }) {
-    if (daemon) return checkWithDaemon(jar, version, lib, cases);
+async function checkWithFlix(jar, version, cases, { batchSize, daemon, lib, stubs }) {
+    if (daemon) return checkWithDaemon(jar, version, lib, cases, stubs);
     const dir = await mkdtemp(join(tmpdir(), "fixture-flix-audit-"));
     try {
         const paths = [];
@@ -347,7 +662,7 @@ async function checkWithFlix(jar, version, cases, { batchSize, daemon, lib }) {
         for (let start = 0; start < paths.length; start += batchSize) {
             const slice = paths.slice(start, start + batchSize);
             process.stderr.write(`Batch ${Math.floor(start / batchSize) + 1}/${Math.ceil(paths.length / batchSize)} (${slice.length} snippets)\n`);
-            await runDriver(jar, version, lib, start, paths.length, slice);
+            await runDriver(jar, version, lib, start, paths.length, slice, stubs);
         }
         return Promise.all(paths.map((path, index) => readCaseResult(path, cases[index])));
     } finally {
@@ -413,7 +728,7 @@ function printHuman(report) {
 }
 
 async function main() {
-    const { jar: jarArg, flags, batchSize, lib } = parseArgs(process.argv.slice(2));
+    const { jar: jarArg, flags, batchSize, lib, stubs } = parseArgs(process.argv.slice(2));
     if (flags.has("--help") || flags.has("-h")) {
         console.log(usage());
         return;
@@ -432,12 +747,13 @@ async function main() {
     for (const c of cases) c.static = scanStatic(c.code);
 
     const daemon = !flags.has("--no-daemon");
+    const stubNote = stubs ? `, stubs=${relative(root, stubs)}` : ", no-stubs";
     process.stderr.write(
         daemon
-            ? `Checking ${cases.length} blocks with Flix ${version} (daemon, lib=${lib})…\n`
-            : `Checking ${cases.length} blocks with Flix ${version} (batch ${batchSize}, lib=${lib})…\n`,
+            ? `Checking ${cases.length} blocks with Flix ${version} (daemon, lib=${lib}${stubNote})…\n`
+            : `Checking ${cases.length} blocks with Flix ${version} (batch ${batchSize}, lib=${lib}${stubNote})…\n`,
     );
-    const results = await checkWithFlix(jar, version, cases, { batchSize, daemon, lib });
+    const results = await checkWithFlix(jar, version, cases, { batchSize, daemon, lib, stubs });
     // Prefer static from pre-scan (already on cases); merge into results.
     for (const [i, r] of results.entries()) {
         if (!r.static?.length) r.static = cases[i].static;
