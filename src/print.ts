@@ -536,7 +536,7 @@ export class Printer {
     }
 
     /** Measure atoms and supported single-line map or record values. */
-    private inlineWidth(n: Node, rowEnd: TerminalNode | null = null, extra?: "list" | "add",
+    private inlineWidth(n: Node, rowEnd: TerminalNode | null = null, extra?: "list" | "record",
         rowStart?: TerminalNode | null): number | undefined {
         // Leading comments on the row start sit before the measured column (map keys,
         // string atoms). Ignore them so an inline `/* c */` before the key on pass 1
@@ -547,13 +547,34 @@ export class Printer {
         if (extra === "list" && kind(n) === "CollectionLiteral" && isTerm(cs[0]) && ttype(cs[0]) === this.L.LIST_HASH) {
             return this.flatListWidth(cs, rowEnd);
         }
-        if (extra === "add" && kind(n) === "AddExpr") {
+        if (extra === "record" && kind(n) === "AddExpr") {
             const [left, operator, right] = cs;
             const leftWidth = this.inlineWidth(left);
             const rightWidth = this.inlineWidth(right, rowEnd);
             if (leftWidth !== undefined && rightWidth !== undefined && isTerm(operator) && !this.hasComment(operator)) {
                 return leftWidth + this.src(operator).length + 2 + rightWidth;
             }
+            return;
+        }
+        if (extra === "record" && kind(n) === "Qname") {
+            const widths = cs.map((child) => this.inlineWidth(child));
+            if (widths.every((width) => width !== undefined)) return widths.reduce<number>((sum, width) => sum + width!, 0);
+            return;
+        }
+        if (extra === "record" && kind(n) === "RecordSelectExpr" && cs.length === 3) {
+            const [base, hash, field] = cs;
+            const baseWidth = this.inlineWidth(base, null, "record");
+            const fieldWidth = this.inlineWidth(field, rowEnd);
+            if (baseWidth !== undefined && fieldWidth !== undefined && isTerm(hash) && !this.hasComment(hash)) {
+                return baseWidth + 1 + fieldWidth;
+            }
+            return;
+        }
+        if (extra === "record" && kind(n) === "ApplyExpr" && cs.length === 2 && kind(cs[1]) === "ArgumentList") {
+            const args = kids(cs[1]);
+            if (args.length !== 2 || !args.every((arg) => isTerm(arg) && !this.hasComment(arg, arg === rowEnd))) return;
+            const targetWidth = this.inlineWidth(cs[0], null, "record");
+            if (targetWidth !== undefined) return targetWidth + 2;
             return;
         }
         if (kind(n) !== "PlainString" || !cs.every((t) => isTerm(t) && !this.hasComment(t, t === rowEnd, t === rowStart))) return;
@@ -624,7 +645,7 @@ export class Printer {
             const leftWidth = this.inlineWidth(left, null, undefined, firstTerm(left));
             // Suffix comments stay with their entry and take no space in the code columns.
             const end = lastTerm(right);
-            const rightWidth = this.inlineWidth(right, end, entryKind === "MapEntry" ? "list" : "add");
+            const rightWidth = this.inlineWidth(right, end, entryKind === "MapEntry" ? "list" : "record");
             if (leftWidth === undefined || rightWidth === undefined) return;
             rows.push({ left, delimiter, right, end, leftWidth, rightWidth });
         }
