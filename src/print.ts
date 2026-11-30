@@ -1598,15 +1598,10 @@ export class Printer {
         const type = withoutTypeWrapper(typeAndEffect[0]);
         const clauses = children.slice(typeIndex + 1);
         let arrowTail: Node = type;
-        const arrowParts: Node[] = [];
         while (kind(arrowTail) === "ArrowType") {
-            const [left, arrow, right] = kids(arrowTail);
-            arrowParts.push(left, arrow);
-            arrowTail = right;
-            if (kind(arrowTail) === "TypeAndEffect" && kids(arrowTail).length > 1) break;
-            arrowTail = withoutTypeWrapper(arrowTail);
+            arrowTail = withoutTypeWrapper(kids(arrowTail)[2]);
         }
-        const arrowEffect = arrowParts.length > 0 && kind(arrowTail) === "TypeAndEffect" && kids(arrowTail).length > 1;
+        const arrowEffect = kind(arrowTail) === "TypeAndEffect" && kids(arrowTail).length > 1;
         const hasEffect = typeAndEffect.length > 1 || kind(type) === "EffectAnnotatedType" || arrowEffect;
         if (!hasEffect && clauses.length === 0 && kind(type) !== "ApplyType" && kind(type) !== "OperationApplyType") return this.seq(children, parentKind);
         const first = firstTerm(n)!;
