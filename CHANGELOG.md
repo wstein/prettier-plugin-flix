@@ -14,6 +14,7 @@ The compiler and standard-library release checks for Flix 0.81.0 are required be
 
 ### Fixes
 
+- Effectful callback and iterator types may wrap differently around arrows and result types when formatted with the 0.81 grammar.
 - Keep closing-comment gaps stable across repeated formatting. Existing files with these comments may reformat. ([commit](https://github.com/wstein/prettier-plugin-flix/commit/e044ae2670bae4c3e0a2e7f1ea19bad4653afe81))
 - Retry a failed Playground grammar load without terminating the worker. ([commit](https://github.com/wstein/prettier-plugin-flix/commit/4e43eafa6f6bdfa461a7dd5cf83c6d4bfcd1a7b5))
 
