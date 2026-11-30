@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [network, file-effects] }
 title: "Keep an operation arrow chain together before a wrapped effect"
 description: "Move a fitting operation return arrow chain to a continuation line before its effect."
 group: "Types and constraints"

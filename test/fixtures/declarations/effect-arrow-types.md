@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [network, sec-set] }
 title: "Arrow types with effect intersection"
 group: "Types and constraints"
 source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Assoc.Eff.Contravariance.flix#L35"
