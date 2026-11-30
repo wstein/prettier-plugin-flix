@@ -122,6 +122,7 @@ export function linkEditorScroll(input, output, canSync, signal, tokenAnchors = 
     let changes;
     let points;
     let pixelCache;
+    let suspended = false;
 
     function lineTop(view, line) {
         const bounded = Math.max(0, Math.min(view.state.doc.lines - 1, line));
@@ -194,9 +195,14 @@ export function linkEditorScroll(input, output, canSync, signal, tokenAnchors = 
             const top = view.scrollDOM.scrollTop;
             if (top === lastTop[index]) return;
             lastTop[index] = top;
-            sync(index);
+            if (!suspended) sync(index);
         }, { passive: true, signal });
     });
 
-    return () => sync(0);
+    const resync = () => {
+        suspended = false;
+        sync(0);
+    };
+    resync.suspend = () => { suspended = true; };
+    return resync;
 }

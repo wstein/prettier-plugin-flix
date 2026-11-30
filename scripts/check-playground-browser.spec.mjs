@@ -449,19 +449,19 @@ for (const embedded of [false, true]) {
         await scroll(input, "top");
         await expect.poll(async () => (await metrics(preview)).top).toBe(0);
 
-        await scrollBeforeLine(input, 21);
-        await expect.poll(() => topLine(input)).toContain("let v20");
-        await expect.poll(() => topLine(preview)).toContain("let v20");
+        await scrollBeforeLine(input, 9);
+        await expect.poll(() => topLine(input)).toContain("let v8");
+        await expect.poll(() => topLine(preview)).toContain("let v8");
         await width.fill("60");
         await expect(status).toHaveText("");
-        await expect.poll(() => topLine(input)).toContain("let v20");
-        await expect.poll(() => topLine(preview)).toContain("let v20");
+        await expect.poll(() => topLine(input)).toContain("let v8");
+        await expect.poll(() => topLine(preview)).toContain("let v8");
         await preview.evaluate((content) => {
-            const line = [...content.querySelectorAll(".cm-line")].find((item) => item.textContent.includes("let v21"));
+            const line = [...content.querySelectorAll(".cm-line")].find((item) => item.textContent.includes("let v9"));
             const scroller = content.closest(".cm-scroller");
             if (line) scroller.scrollTop += line.getBoundingClientRect().top - scroller.getBoundingClientRect().top + 2;
         });
-        await expect.poll(() => topLine(input)).toContain("let v21");
+        await expect.poll(() => topLine(input)).toContain("let v9");
     });
 }
 

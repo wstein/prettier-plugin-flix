@@ -45,7 +45,7 @@ test("linked views keep bounds, token positions, reformatting and horizontal off
     const output = makeView(300);
     let enabled = true;
     let anchors = [[2, 8], [5, 18], [7, 22]];
-    linkEditorScroll(input, output, () => enabled, new AbortController().signal, () => anchors);
+    const resync = linkEditorScroll(input, output, () => enabled, new AbortController().signal, () => anchors);
     const fire = (view, top) => { view.scrollDOM.scrollTop = top; view.listeners.get("scroll")(); };
     fire(input, 100);
     assert.equal(output.scrollDOM.scrollTop, 300);
@@ -60,6 +60,11 @@ test("linked views keep bounds, token positions, reformatting and horizontal off
     fire(input, 60);
     assert.equal(output.scrollDOM.scrollTop, 300);
     assert.equal(output.scrollDOM.scrollLeft, 17);
+    resync.suspend();
+    fire(output, 0);
+    assert.equal(input.scrollDOM.scrollTop, 60);
+    resync();
+    assert.equal(output.scrollDOM.scrollTop, 300);
     enabled = false;
     fire(input, 70);
     assert.equal(output.scrollDOM.scrollTop, 300);

@@ -189,6 +189,9 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
             showStatus("Partially formatted. Error. " + where + readableDiagnostic(message), true);
             announceTakeOver = false;
         } else if (input.view.contentDOM.hasAttribute("aria-invalid")) input.markError();
+        // Preview replacement can clamp its scroll position and emit a scroll
+        // event before the new token map is ready. Keep that event from moving input.
+        syncFromInput.suspend();
         previewSource = input.view.state.doc;
         preview = { source: previewSource.toString(), output: data.output, error: data.error, anchors: data.anchors };
         replaceCode(output.view, preview.output);
