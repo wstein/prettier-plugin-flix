@@ -272,7 +272,11 @@ line; further `+` links still lead on later lines.
 A pipeline using `|>` or `!>` stays on one line when it fits. In a multiline
 pipeline, the input expression comes first and each step starts on its own line
 with its operator. Operators in the same chain align even when a step has
-multiline arguments.
+multiline arguments. A `let` binding with a single pipeline callback may keep
+the pipeline and callback head on the binding line, breaking after the arrow.
+Nested callbacks follow the same layout when their heads fit. Comments and
+narrow widths use the ordinary pipeline layout.
+[Callback fixture](../test/fixtures/expressions/compact-pipe-lambda.md)
 
 F# also starts each wrapped step with `|>`. Flix indents the steps one level
 beneath the input to show that they continue the same expression.
