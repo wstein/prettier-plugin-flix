@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createInterface } from "node:readline";
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { access, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
@@ -107,7 +108,33 @@ async function main(argv) {
                 packages: meta.compiler?.packages ?? [], stubs: meta.compiler?.stubs ?? [], expected: meta.compiler?.errors });
         }
     }
-    const { failures, expectedErrors } = await checkCases(cases, positionals[0]);
+    const total = cases.length;
+    let current = cases[0];
+    let completed = 0;
+    const started = Date.now();
+    const progress = () => {
+        const elapsed = Math.floor((Date.now() - started) / 1000);
+        const group = values.group ?? "all";
+        const label = current ? ` · ${current.group} · ${current.file} ${current.section}` : "";
+        const filled = total ? Math.floor(20 * completed / total) : 20;
+        const bar = "[" + "#".repeat(filled) + "-".repeat(20 - filled) + "]";
+        const text = `Flix ${RELEASE} (${group}) ${bar} ${completed}/${total} · ${elapsed}s${label}`;
+        process.stderr.write(process.stderr.isTTY ? "\r\x1b[2K" + text : text + "\n");
+    };
+    progress();
+    const heartbeat = setInterval(progress, 10000);
+    let result;
+    try {
+        result = await checkCases(cases, positionals[0], (count, next) => {
+            current = next;
+            completed = count;
+            if (process.stderr.isTTY || completed === total) progress();
+        });
+    } finally {
+        clearInterval(heartbeat);
+        if (process.stderr.isTTY) process.stderr.write("\n");
+    }
+    const { failures, expectedErrors } = result;
     const inputs = new Set(cases.filter(c => c.section === "Input").map(c => c.file));
     const failedInputs = new Set(failures.filter(c => c.section === "Input").map(c => c.file));
     for (const failure of failures) {
@@ -126,7 +153,7 @@ async function main(argv) {
 }
 
 /** All sources in a case share the same explicitly selected environment. */
-export async function checkCases(cases, jarPath) {
+export async function checkCases(cases, jarPath, onProgress) {
     const dir = await mkdtemp(join(tmpdir(), "fixture-flix-"));
     try {
         const manifest = [];
@@ -149,19 +176,32 @@ export async function checkCases(cases, jarPath) {
         for (const [i, item] of cases.entries()) {
             const key = [...item.packages].sort().join(",");
             if (!environments.has(key)) environments.set(key, []);
-            environments.get(key).push(manifest[i]);
+            environments.get(key).push(i);
         }
         if (environments.size) {
             const jar = await ensureJar(jarPath);
             if (createHash("sha256").update(await readFile(jar)).digest("hex") !== JAR_SHA256) {
                 throw new Error("Flix JAR checksum does not match the official " + RELEASE + " release: " + jar);
             }
+            let completed = 0;
             for (const [key, examples] of environments) {
                 const packages = key ? key.split(",").map(id => join(root, "test/compiler-stubs/packages", id)) : [];
                 const path = join(dir, "manifest.json");
-                await writeFile(path, JSON.stringify(examples));
-                await run("java", ["-XX:ActiveProcessorCount=2", "-Xmx1g", "--class-path",
+                await writeFile(path, JSON.stringify(examples.map(i => manifest[i])));
+                onProgress?.(completed, cases[examples[0]]);
+                const task = run("java", ["-XX:ActiveProcessorCount=2", "-Xmx1g", "--class-path",
                     jar, driver, RELEASE, path, ...packages], { cwd: dir });
+                const lines = createInterface({ input: task.child.stdout });
+                lines.on("line", line => {
+                    const match = /^AUDIT_DONE (\d+)$/.exec(line);
+                    if (match) onProgress?.(completed + Number(match[1]), cases[examples[Number(match[1])]]);
+                });
+                try {
+                    await task;
+                } finally {
+                    lines.close();
+                }
+                completed += examples.length;
             }
         }
         const failures = [];

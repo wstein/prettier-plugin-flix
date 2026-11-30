@@ -45,12 +45,14 @@ test("the compiler checks input and output independently and scopes companion so
     const { checkCases } = await import("../scripts/audit-fixture-flix.mjs");
     const example = { file: "color.md", section: "Input", code: "def f(): Int32 = Color.white()\n",
         packages: [], stubs: ["color"] };
+    const progress = [];
     const result = await checkCases([
         example,
         { ...example, section: "Output", code: "def f(): Int32 = Color.white(,)\n" },
         { ...example, file: "missing.md", stubs: [] },
         { ...example, file: "recursive.md", stubs: [], code: "def recur(x: Int32): Int32 = if (x == 0) 0 else recur(x - 1)\n" },
-    ], process.env.FLIX_AUDIT_JAR);
+    ], process.env.FLIX_AUDIT_JAR, count => progress.push(count));
+    assert.deepEqual(progress, [0, 1, 2, 3, 4]);
     assert.deepEqual(result.failures.map(item => [item.file, item.section]), [
         ["color.md", "Output"], ["missing.md", "Input"],
     ]);

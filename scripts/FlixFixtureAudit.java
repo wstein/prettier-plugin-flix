@@ -57,6 +57,7 @@ public class FlixFixtureAudit {
         var cases = gson.fromJson(Files.readString(Path.of(args[1])), Example[].class);
         try (var flix = compiler(context, args)) {
             flix.setOptions(Options.Default());
+            int completed = 0;
             for (var example : cases) {
                 var files = new ArrayList<>(example.stubs());
                 files.add(example.snippet());
@@ -70,6 +71,7 @@ public class FlixFixtureAudit {
                 Files.writeString(Path.of(example.snippet()).resolveSibling("result.json"),
                     gson.toJson(new Result(messages.isEmpty(), diagnostics)));
                 for (String file : files) flix.remFile(Path.of(file));
+                System.out.println("AUDIT_DONE " + ++completed);
             }
         }
     }
