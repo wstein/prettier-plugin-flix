@@ -42,20 +42,52 @@ test("block reuse preserves comment, handler and alignment layouts", async () =>
         "align-handler-clauses.md",
         "hug-lambda-pattern-block-comment.md",
     ];
-    const cached = Printer.prototype.printCachedBlock;
+    const cached = Printer.prototype.printCachedBody;
     try {
         for (const name of names) {
             const fixture = loadFixture(fileURLToPath(new URL(`./fixtures/expressions/${name}`, import.meta.url)));
             for (const printWidth of [40, 60, 100]) {
                 const options = { ...(fixture.meta.options ?? {}), printWidth };
-                Printer.prototype.printCachedBlock = cached;
+                Printer.prototype.printCachedBody = cached;
                 const withReuse = await fmt(fixture.input.code, options);
-                Printer.prototype.printCachedBlock = function (node) { return this.printBlock(node); };
+                Printer.prototype.printCachedBody = function (node) { return this.printUncached(node); };
                 const withoutReuse = await fmt(fixture.input.code, options);
                 assert.equal(withReuse, withoutReuse, `${name} at width ${printWidth}`);
             }
         }
     } finally {
-        Printer.prototype.printCachedBlock = cached;
+        Printer.prototype.printCachedBody = cached;
     }
+});
+
+test("nested pipeline bindings inside if bodies do not multiply printer visits", async () => {
+    const original = Printer.prototype.print;
+    let visits = 0;
+    Printer.prototype.print = function (node) { visits++; return original.call(this, node); };
+    const counts = [];
+    try {
+        for (const depth of [2, 4, 6]) {
+            let expression = "x";
+            for (let i = 0; i < depth; i++) expression = `if (ok) {let v = a |> f(x -> ${expression}); v} else x`;
+            visits = 0;
+            await fmt(`def f() = {let v = a |> f(x -> ${expression}); v}`, { printWidth: 60 });
+            counts.push(visits);
+        }
+    } finally {
+        Printer.prototype.print = original;
+    }
+    assert.ok(counts[2] <= counts[1] * 3, `printer visits at depths 2, 4, 6: ${counts.join(", ")}`);
+});
+
+test("ordinary expressions do not repeatedly inspect pipeline callback shape", async () => {
+    const original = Printer.prototype.compactPipeParts;
+    let inspections = 0;
+    Printer.prototype.compactPipeParts = function (node) { inspections++; return original.call(this, node); };
+    try {
+        const statements = Array.from({ length: 50 }, (_, i) => `let v${i} = foo(bar(${i}));`).join(" ");
+        await fmt(`def f() = {${statements} 0}`, { printWidth: 100 });
+    } finally {
+        Printer.prototype.compactPipeParts = original;
+    }
+    assert.ok(inspections <= 150, `pipeline-shape inspections: ${inspections}`);
 });
