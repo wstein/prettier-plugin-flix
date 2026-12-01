@@ -24,9 +24,10 @@ mod Output {
     pub def handleWithFileWriteAbort(
         file: String,
         f: a -> b \ ef
-    ): a -> b -> b \ (
-        ef - Logger
-    ) + Fs.FileWrite + Abort =
+    ): a -> b -> b
+        \ (ef - Logger)
+            + Fs.FileWrite
+            + Abort =
         x ->
             _ ->
                 Logger.handleWithFileWriteAbort(

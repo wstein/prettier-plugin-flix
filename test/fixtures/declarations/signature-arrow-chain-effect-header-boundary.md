@@ -16,16 +16,40 @@ pub def hhhhhhhhhhhhhhhhhh(_: Int32): a -> b -> a \ (ef - Logger) + Fs.FileWrite
 ## Output
 
 ```flix
-pub def hhhhhhhhhhhhhhhhh(_: Int32): a ->
-    b ->
-        a \ (
-    ef - Logger
-) + Fs.FileWrite + Fs.FileRead + Abort + Net.Http =
+pub def hhhhhhhhhhhhhhhhh(_: Int32): a -> b -> a
+    \ (ef - Logger)
+        + Fs.FileWrite
+        + Fs.FileRead
+        + Abort
+        + Net.Http =
     x -> _ -> x
 
 pub def hhhhhhhhhhhhhhhhhh(_: Int32):
-    a -> b -> a \ (
-    ef - Logger
-) + Fs.FileWrite + Fs.FileRead + Abort + Net.Http =
+    a -> b -> a
+    \ (ef - Logger)
+        + Fs.FileWrite
+        + Fs.FileRead
+        + Abort
+        + Net.Http =
+    x -> _ -> x
+```
+
+```flix printWidth=40
+pub def hhhhhhhhhhhhhhhhh(_: Int32):
+    a -> b -> a
+    \ (ef - Logger)
+        + Fs.FileWrite
+        + Fs.FileRead
+        + Abort
+        + Net.Http =
+    x -> _ -> x
+
+pub def hhhhhhhhhhhhhhhhhh(_: Int32):
+    a -> b -> a
+    \ (ef - Logger)
+        + Fs.FileWrite
+        + Fs.FileRead
+        + Abort
+        + Net.Http =
     x -> _ -> x
 ```

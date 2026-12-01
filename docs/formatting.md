@@ -148,7 +148,10 @@ next line in the same column when they fit on one line there; otherwise they
 continue on the chain line. The chain stays after the parameters when it and
 the next word fit there. A chain that does not fit on its own line, or that
 leaves no room for the next word on its line, wraps at each arrow. A single
-arrow wraps as before. A type that starts on the line of its
+arrow wraps as before. When an arrow chain fits but its effect sum exceeds a
+continuation line, keep the chain together. Start the effect on its own line,
+keep a fitting parenthesized operand together, and indent the remaining operators
+and operands one level. The definition body starts below the final effect. A type that starts on the line of its
 signature or of its `=` continues one level deeper than that line. A line
 comment after an arrow stays at the end of that line. Parenthesized
 function types wrap independently. The
