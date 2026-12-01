@@ -60,7 +60,8 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
     let highlightingFailed = false;
     let announceTakeOver = false;
 
-    const input = createEditor(playground.querySelector("[data-input]"), queuePreview, initial?.source, showCursor, status.id, saved?.input);
+    let cursorPending = false;
+    const input = createEditor(playground.querySelector("[data-input]"), queuePreview, initial?.source, onInputCursor, status.id, saved?.input);
     const output = createEditor(formatted, undefined, preview?.output);
     let previewSource = preview ? input.view.state.doc : undefined;
     const canSync = () => scrollToggle.checked && !formatted.hidden && preview && previewSource === input.view.state.doc;
@@ -88,6 +89,28 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
     function showStatus(message, isError = false) {
         status.toggleAttribute("data-error", isError);
         if (status.textContent !== message) status.textContent = message;
+    }
+
+    function onInputCursor(state) {
+        showCursor(state);
+        if (!input.view.hasFocus || !scrollToggle.checked || formatted.hidden) return;
+        cursorPending = true;
+        requestAnimationFrame(() => {
+            if (!signal.aborted && cursorPending && input.view.hasFocus && canSync() && preview.anchors) followCursor();
+        });
+    }
+
+    function followCursor() {
+        cursorPending = false;
+        syncFromInput.revealCursor();
+    }
+
+    function syncAfterFormat() {
+        if (cursorPending && input.view.hasFocus) followCursor();
+        else {
+            cursorPending = false;
+            syncFromInput();
+        }
     }
 
     function showCursor(state) {
@@ -215,7 +238,7 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
                 showStatus(highlightingFailed ? "Syntax highlighting could not load." : "");
             }
         }
-        requestAnimationFrame(() => { if (!signal.aborted) syncFromInput(); });
+        requestAnimationFrame(() => { if (!signal.aborted) syncAfterFormat(); });
     }
 
     function refreshDiff() {
@@ -542,7 +565,7 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
             requestPreview(revision, (data) => {
                 if (data.anchors && data.output === preview.output) {
                     preview.anchors = data.anchors;
-                    syncFromInput();
+                    syncAfterFormat();
                 }
             });
         } else queuePreview();

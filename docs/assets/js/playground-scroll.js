@@ -159,6 +159,7 @@ export function linkEditorScroll(input, output, canSync, signal, tokenAnchors = 
         const current = views.map(view => view.state.doc);
         const heights = views.map(view => view.scrollDOM.clientHeight);
         const limits = views.map((view, index) => Math.max(0, view.scrollDOM.scrollHeight - heights[index]));
+        if (!limits[from]) return;
         const anchors = tokenAnchors();
         if (!pixelCache || pixelCache.anchors !== anchors || views.some((_, i) =>
             current[i] !== pixelCache.documents[i] || heights[i] !== pixelCache.heights[i] || limits[i] !== pixelCache.limits[i])) {
@@ -189,6 +190,36 @@ export function linkEditorScroll(input, output, canSync, signal, tokenAnchors = 
     const resync = () => {
         suspended = false;
         sync(0);
+    };
+    resync.revealCursor = () => {
+        suspended = false;
+        const anchors = tokenAnchors();
+        if (!canSync() || !anchors?.length || !output.scrollDOM.clientHeight) return;
+        const head = input.state.selection.main.head;
+        const line = input.state.doc.lineAt(head);
+        // Worker anchors use a fraction of the line in Unicode code points.
+        // At end of line, keep the caret on this side of the next line's first token.
+        const position = head === line.to ? line.number : line.number - 1 +
+            Array.from(line.text.slice(0, head - line.from)).length / Array.from(line.text).length;
+        let low = 0, high = anchors.length;
+        while (low < high) {
+            const mid = Math.floor((low + high) / 2);
+            const beforeCaret = head === line.to ? anchors[mid][0] < position : anchors[mid][0] <= position;
+            if (beforeCaret) low = mid + 1;
+            else high = mid;
+        }
+        let index = Math.max(0, low - 1);
+        // In leading indentation prefer this line's first token.
+        if (low < anchors.length && anchors[index][0] < line.number - 1 && anchors[low][0] < line.number) index = low;
+        const target = Math.floor(anchors[index][1]);
+        const block = output.lineBlockAt(output.state.doc.line(target + 1).from);
+        const scroller = output.scrollDOM;
+        const top = output.documentPadding.top + block.top;
+        const bottom = top + block.height;
+        const margin = Math.min(block.height, scroller.clientHeight / 4);
+        if (top < scroller.scrollTop) scroller.scrollTop = top - margin;
+        else if (bottom > scroller.scrollTop + scroller.clientHeight) scroller.scrollTop = bottom + margin - scroller.clientHeight;
+        lastTop[1] = scroller.scrollTop;
     };
     resync.suspend = () => { suspended = true; };
     return resync;
