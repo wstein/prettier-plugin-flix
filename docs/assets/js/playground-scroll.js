@@ -94,33 +94,52 @@ export function mapSyncedLine(line, before, after, from = 0, to = 1) {
     return mapLine(line, buildLineChanges(before, after), from, to);
 }
 
-/** Interpolate monotone pixel anchors, including the actual scroll boundaries. */
-export function mapScrollPosition(position, sourceMax, targetMax, anchors) {
-    if (sourceMax <= 0 || targetMax <= 0) return 0;
+/** Build one reversible interpolation over positions both viewports can reach. */
+export function createScrollMapping(sourceMax, targetMax, anchors) {
+    if (sourceMax <= 0 || targetMax <= 0) return () => 0;
     const points = [[0, 0]];
     for (const [source, target] of anchors) {
-        const previous = points[points.length - 1];
+        const previous = points.at(-1);
         if (source > previous[0] && target > previous[1] && source < sourceMax && target < targetMax) {
             points.push([source, target]);
         }
     }
-    points.push([sourceMax, targetMax]);
-    const x = Math.max(0, Math.min(sourceMax, position));
-    for (let index = 1; index < points.length; index++) {
-        const [end, targetEnd] = points[index];
-        if (x > end) continue;
-        const [start, targetStart] = points[index - 1];
-        return targetStart + (x - start) * (targetEnd - targetStart) / (end - start);
+
+    // Token positions describe content, but scrollTop stops a viewport before
+    // the end of that content. Keep the token-aligned prefix and interpolate
+    // the tail at up to twice the faster of 1:1 and whole-document scrolling.
+    const forwardLimit = 2 * Math.max(1, targetMax / sourceMax);
+    const reverseLimit = 2 * Math.max(1, sourceMax / targetMax);
+    while (points.length > 1) {
+        const [source, target] = points.at(-1);
+        const dx = sourceMax - source;
+        const dy = targetMax - target;
+        if (dy <= forwardLimit * dx && dx <= reverseLimit * dy) break;
+        points.pop();
     }
-    return targetMax;
+    points.push([sourceMax, targetMax]);
+
+    return (position, from = 0) => {
+        const to = 1 - from;
+        const last = points.at(-1);
+        if (position <= 0) return 0;
+        if (position >= last[from]) return last[to];
+        let low = 0;
+        let high = points.length - 1;
+        while (high - low > 1) {
+            const middle = Math.floor((low + high) / 2);
+            if (points[middle][from] <= position) low = middle;
+            else high = middle;
+        }
+        const start = points[low], end = points[high];
+        const fraction = (position - start[from]) / (end[from] - start[from]);
+        return start[to] + fraction * (end[to] - start[to]);
+    };
 }
 
 export function linkEditorScroll(input, output, canSync, signal, tokenAnchors = () => null) {
     const views = [input, output];
     const lastTop = views.map((view) => view.scrollDOM.scrollTop);
-    let documents;
-    let changes;
-    let points;
     let pixelCache;
     let suspended = false;
 
@@ -137,56 +156,24 @@ export function linkEditorScroll(input, output, canSync, signal, tokenAnchors = 
         const target = views[to];
         if (!canSync() || !target.scrollDOM.clientHeight) return;
 
-        // replaceCode swaps document identity, so the map rebuilds on the next sync.
-        const current = views.map((view) => view.state.doc);
-        if (!documents || current.some((doc, index) => doc !== documents[index])) {
-            documents = current;
-            const [before, after] = documents;
-            changes = buildLineChanges(before, after);
-            const pairs = matchDeclarationAnchors(declarationAnchors(before), declarationAnchors(after));
-            points = [
-                pairs,
-                pairs.map(([a, b]) => [b, a]).sort((a, b) => a[0] - b[0]),
-            ];
-        }
-
-        const limits = views.map((view) => Math.max(0, view.scrollDOM.scrollHeight - view.scrollDOM.clientHeight));
+        const current = views.map(view => view.state.doc);
+        const heights = views.map(view => view.scrollDOM.clientHeight);
+        const limits = views.map((view, index) => Math.max(0, view.scrollDOM.scrollHeight - heights[index]));
         const anchors = tokenAnchors();
-        if (anchors?.length) {
-            if (!pixelCache || pixelCache.anchors !== anchors ||
-                current.some((doc, index) => doc !== pixelCache.documents[index]) ||
-                limits.some((limit, index) => limit !== pixelCache.limits[index])) {
-                pixelCache = {
-                    anchors, documents: current, limits,
-                    points: anchors.map(([a, b]) => [lineTop(views[0], a), lineTop(views[1], b)]),
-                };
+        if (!pixelCache || pixelCache.anchors !== anchors || views.some((_, i) =>
+            current[i] !== pixelCache.documents[i] || heights[i] !== pixelCache.heights[i] || limits[i] !== pixelCache.limits[i])) {
+            const [before, after] = current;
+            let pairs = anchors;
+            if (!pairs?.length) {
+                pairs = matchDeclarationAnchors(declarationAnchors(before), declarationAnchors(after));
+                if (!pairs.length) pairs = buildLineChanges(before, after).flatMap(([a, b]) =>
+                    [[a[0], b[0]], [a[1], b[1]]]);
             }
-            const pixelPoints = from === 0 ? pixelCache.points : pixelCache.points.map(([a, b]) => [b, a]);
-            target.scrollDOM.scrollTop = mapScrollPosition(source.scrollDOM.scrollTop, limits[from], limits[to], pixelPoints);
-            lastTop[to] = target.scrollDOM.scrollTop;
-            return;
+            const pixels = pairs.map(([a, b]) => [lineTop(views[0], a), lineTop(views[1], b)]);
+            pixelCache = { anchors, documents: current, heights, limits,
+                map: createScrollMapping(limits[0], limits[1], pixels) };
         }
-        // Initial and recovered previews have no validated token correspondence.
-        // Keep the existing line mapping, with exact top and bottom positions.
-        if (source.scrollDOM.scrollTop <= 0 || source.scrollDOM.scrollTop >= limits[from]) {
-            target.scrollDOM.scrollTop = source.scrollDOM.scrollTop <= 0 ? 0 : limits[to];
-            lastTop[to] = target.scrollDOM.scrollTop;
-            return;
-        }
-        const height = Math.max(0, source.scrollDOM.scrollTop - source.documentPadding.top);
-        const block = source.lineBlockAtHeight(height);
-        const line = lineIndex(source.state.doc, block.from) + (height - block.top) / block.height;
-        const anchored = mapLineByAnchors(line, points[from]);
-        const mapped = Math.max(0, Math.min(
-            target.state.doc.lines - 1,
-            anchored !== null ? anchored : mapLine(line, changes, from, to),
-        ));
-        const index = Math.floor(mapped);
-        const targetBlock = target.lineBlockAt(target.state.doc.line(index + 1).from);
-        target.scrollDOM.scrollTop = targetBlock.top + (mapped - index) * targetBlock.height +
-            Math.min(source.scrollDOM.scrollTop, target.documentPadding.top);
-
-        // Record the actual position after browser clamping so its scroll event cannot feed back.
+        target.scrollDOM.scrollTop = pixelCache.map(source.scrollDOM.scrollTop, from);
         lastTop[to] = target.scrollDOM.scrollTop;
     }
 
