@@ -124,6 +124,8 @@ the whole catalog. For machine-readable output, run
 Exit status 0 means the selected blocks matched expectations, 1 means mismatches, and 2 means
 the audit could not complete. With `--group`, the terminal lists each checked block and its verdict, including the diagnostic codes for expected errors. The default terminal report lists blocks outside the selected compiler version by file, line and section. Pinned-only runs omit this list from the terminal. The JSON report includes it in `skipped` for both modes.
 
+In the `errors/` chapter, a grammatically valid example can pin compiler diagnostics for both its input and its formatted output. This covers kind errors that the formatter can parse.
+
 The task needs a Java 21 JDK and downloads the pinned version of flix.jar on first use.
 Set `FLIX_AUDIT_JAR` to use an existing release JAR. The driver invokes `Flix.check()` with the
 standard library. This covers parsing, name resolution and type checking. JVM code generation

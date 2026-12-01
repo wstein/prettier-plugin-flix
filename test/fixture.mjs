@@ -155,9 +155,9 @@ export function parseFixture(text, file = "<fixture>") {
                 c[key].some(id => typeof id !== "string" || !/^[a-zA-Z][a-zA-Z0-9-]*$/.test(id)) ||
                 new Set(c[key]).size !== c[key].length)) fail(file, 2, `invalid compiler ${key}`);
         }
-        if ("errors" in c && (meta.status !== "error" || !Array.isArray(c.errors) || !c.errors.length ||
+        if ("errors" in c && ((meta.status !== "error" && !/(^|[\\/])errors[\\/]/.test(file)) || !Array.isArray(c.errors) || !c.errors.length ||
             c.errors.some(e => !e || !/^E[0-9]+$/.test(e.code) || !Number.isSafeInteger(e.line) || e.line < 1))) {
-            fail(file, 2, "compiler.errors needs expected diagnostic codes and snippet line numbers on an error fixture");
+            fail(file, 2, "compiler.errors needs expected diagnostic codes and snippet line numbers on an error fixture or in the errors chapter");
         }
     }
     if ("options" in meta) checkOptions(file, 2, meta.options);
