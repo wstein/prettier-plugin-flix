@@ -122,7 +122,7 @@ same dependencies. `--inputs-only` helps triage source examples first. Omit `--g
 the whole catalog. For machine-readable output, run
 `npm run --silent audit:fixture-flix -- --group whitespace --json`.
 Exit status 0 means the selected blocks matched expectations, 1 means mismatches, and 2 means
-the audit could not complete. Version-incompatible blocks are listed separately in the JSON report.
+the audit could not complete. The default terminal report lists blocks outside the selected compiler version by file, line and section. Pinned-only runs omit this list from the terminal. The JSON report includes it in `skipped` for both modes.
 
 The task needs a Java 21 JDK and downloads the pinned version of flix.jar on first use.
 Set `FLIX_AUDIT_JAR` to use an existing release JAR. The driver invokes `Flix.check()` with the
