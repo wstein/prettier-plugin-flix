@@ -866,7 +866,13 @@ test("unrecoverable input clears a stale formatted preview", async ({ page }) =>
 
 test("syntax error samples show the source unchanged and mark the input invalid", async ({ page }) => {
     await page.goto(siteUrl + "errors/");
-    const fixtures = page.locator("[data-embedded-playground]");
+    const kindError = page.locator("#operation-result-kinds [data-embedded-playground]");
+    await kindError.scrollIntoViewIfNeeded();
+    await expect(kindError.getByRole("textbox", { name: "Preview" })).toContainText("def andResult()");
+    await expect(kindError.getByRole("textbox", { name: "Flix input" })).not.toHaveAttribute("aria-invalid", "true");
+    const fixtures = page.locator("article.fixture")
+        .filter({ has: page.getByText("Expected syntax error", { exact: true }) })
+        .locator("[data-embedded-playground]");
     await expect(fixtures).not.toHaveCount(0);
     const count = await fixtures.count();
     for (let i = 0; i < count; i++) {
