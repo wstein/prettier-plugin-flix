@@ -8,9 +8,12 @@ options: { printWidth: 30 }
 ## Input
 
 ```flix
-def shuffle(rc1: Region[r1], d: MutDeque[a, r2]): MutDeque[a, r1] \ { r2, r1, Shuffle }
+def shuffle(rc1: Region[r1], d: MutDeque[a, r2]): MutDeque[a, r1] \ { Read[r2], Read[r1], Write[r1], Math.Shuffle }
     /* b */
     = region rc3 {
+    let arr = MutDeque.toArray(rc3, d) !> Array.shuffle;
+    let result = MutDeque.empty(rc1);
+    Array.forEach(x -> MutDeque.pushBack(x, result), arr);
     result
 }
 ```
@@ -21,19 +24,53 @@ def shuffle(rc1: Region[r1], d: MutDeque[a, r2]): MutDeque[a, r1] \ { r2, r1, Sh
 def shuffle(
     rc1: Region[r1],
     d: MutDeque[a, r2]
-): MutDeque[a, r1]
-    \ { r2, r1, Shuffle }
+): MutDeque[a, r1] \ {
+    Read[r2],
+    Read[r1],
+    Write[r1],
+    Math.Shuffle
+}
 /* b */
 = region rc3 {
+    let arr =
+        MutDeque.toArray(
+            rc3,
+            d
+        )
+            !> Array.shuffle;
+    let result =
+        MutDeque.empty(rc1);
+    Array.forEach(
+        x ->
+            MutDeque.pushBack(
+                x,
+                result
+            ),
+        arr
+    );
     result
 }
 ```
 
 ```flix printWidth=50
-def shuffle(rc1: Region[r1], d: MutDeque[a, r2]):
-    MutDeque[a, r1] \ { r2, r1, Shuffle }
+def shuffle(
+    rc1: Region[r1],
+    d: MutDeque[a, r2]
+): MutDeque[a, r1] \ {
+    Read[r2],
+    Read[r1],
+    Write[r1],
+    Math.Shuffle
+}
 /* b */
 = region rc3 {
+    let arr =
+        MutDeque.toArray(rc3, d) !> Array.shuffle;
+    let result = MutDeque.empty(rc1);
+    Array.forEach(
+        x -> MutDeque.pushBack(x, result),
+        arr
+    );
     result
 }
 ```
