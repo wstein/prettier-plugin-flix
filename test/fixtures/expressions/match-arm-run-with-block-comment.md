@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [match-arm-handler] }
 title: "Run-with after a block comment in a multi-statement match arm"
 description: "The handler of a run block that ends in a block comment keeps its closing parenthesis on its own line when the match arm is measured for arrow alignment."
 group: "Line endings and comment placement"
@@ -15,7 +16,7 @@ def main(): Unit \ IO =
             run {
                 println("b")
             } /* c */
-            with Handler(someLongFunctionName(argumentNumberOne, argumentNumberTwo))
+            with handle(someLongFunctionName(argumentNumberOne(), argumentNumberTwo()))
         case _ => ()
     }
 ```
@@ -30,10 +31,10 @@ def main(): Unit \ IO =
             run {
                 println("b")
             } /* c */
-            with Handler(
+            with handle(
                 someLongFunctionName(
-                    argumentNumberOne,
-                    argumentNumberTwo
+                    argumentNumberOne(),
+                    argumentNumberTwo()
                 )
             )
         case _ => ()

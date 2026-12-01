@@ -9,8 +9,8 @@ options: { printWidth: 46 }
 
 ```flix
 def f(x: Int32): Int32 = match x {
-    case A => 1
-    case Bbbbbbbbbbbbbbbbbbbbbbb => bbbbbbbbbb
+    case 0 => 1
+    case _remainingIntegerValues => 1000000000
 }
 ```
 
@@ -18,14 +18,14 @@ def f(x: Int32): Int32 = match x {
 
 ```flix
 def f(x: Int32): Int32 = match x {
-    case A                       => 1
-    case Bbbbbbbbbbbbbbbbbbbbbbb => bbbbbbbbbb
+    case 0                       => 1
+    case _remainingIntegerValues => 1000000000
 }
 ```
 
 ```flix printWidth=47
 def f(x: Int32): Int32 = match x {
-    case A                       => 1
-    case Bbbbbbbbbbbbbbbbbbbbbbb => bbbbbbbbbb
+    case 0                       => 1
+    case _remainingIntegerValues => 1000000000
 }
 ```

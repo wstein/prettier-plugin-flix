@@ -8,11 +8,11 @@ description: The indentation of the nested module counts toward the width. At wi
 ```flix
 mod Outer {
  mod Inner {
-    def labels(): Map[String, Int32] = Map#{
+    pub def labels(): Map[String, Int32] = Map#{
         "a" => 123456789,
         "longer" => 2
     }
-    def area(x: Int32): Int32 = match x {
+    pub def area(x: Int32): Int32 = match x {
         case 0 => 123456789
         case 12345 => 2
         case _ => 0
@@ -26,11 +26,11 @@ mod Outer {
 ```flix
 mod Outer {
     mod Inner {
-        def labels(): Map[String, Int32] = Map#{
+        pub def labels(): Map[String, Int32] = Map#{
             "a"      => 123456789,
             "longer" => 2
         }
-        def area(x: Int32): Int32 = match x {
+        pub def area(x: Int32): Int32 = match x {
             case 0     => 123456789
             case 12345 => 2
             case _     => 0
@@ -42,7 +42,7 @@ mod Outer {
 ```flix printWidth=32
 mod Outer {
     mod Inner {
-        def labels():
+        pub def labels():
             Map[
                 String,
                 Int32
@@ -50,7 +50,7 @@ mod Outer {
             "a" => 123456789,
             "longer" => 2
         }
-        def area(
+        pub def area(
             x: Int32
         ): Int32 = match x {
             case 0 => 123456789
