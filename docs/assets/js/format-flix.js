@@ -13,10 +13,10 @@ export { loadFormatterGrammar };
  */
 export function locationForSource(source, location) {
     if (!location) return location;
-    const lines = source.split("\n");
-    if (location.line !== lines.length || lines.at(-1) !== "") return location;
-    let line = location.line - 1;
-    while (line > 1 && lines[line - 1] === "") line -= 1;
+    const lines = source.split(/\r?\n/);
+    if (location.line !== lines.length || lines.at(-1).trim() !== "") return location;
+    let line = location.line;
+    while (line > 1 && lines[line - 1].trim() === "") line -= 1;
     return { line, column: Array.from(lines[line - 1]).length + 1 };
 }
 
