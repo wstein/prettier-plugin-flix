@@ -4,6 +4,27 @@ User-facing changes to Prettier Plugin for Flix. Plugin releases have their own 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-01
+
+Tested with Flix 0.81.0. The fixture audit also checks examples pinned to Flix 0.79.0 and 0.80.0.
+
+### Formatting changes
+
+Existing pipelines, record fields, and function signatures may reformat.
+
+- Nested pipeline callbacks can now share a line when they fit. An arrow and its trailing comment stay together when the callback body wraps. ([#303](https://github.com/wstein/prettier-plugin-flix/pull/303), [#305](https://github.com/wstein/prettier-plugin-flix/pull/305))
+- Record fields with short selections and calls now align at the equals sign when the group fits, including fields with inline comments. ([#304](https://github.com/wstein/prettier-plugin-flix/pull/304))
+- In a function signature with a fitting arrow chain, a long effect sum wraps between operands. A short difference such as `(ef - Logger)` stays on one line. ([#313](https://github.com/wstein/prettier-plugin-flix/pull/313))
+
+### Playground and catalog
+
+- Synchronized scrolling follows matching tokens between the source and formatted preview. Embedded examples retain their prebuilt preview if scroll anchors fail to load. ([#307](https://github.com/wstein/prettier-plugin-flix/pull/307))
+- Catalog variants show their column width. The Playground points unexpected end-of-input diagnostics at the end of the last content line when the editor adds a trailing newline. ([#306](https://github.com/wstein/prettier-plugin-flix/pull/306), [#309](https://github.com/wstein/prettier-plugin-flix/pull/309))
+
+### Contributor tooling
+
+- Run `npm run audit:fixture-flix` in the repository to check fixture inputs and expected outputs with the Flix compiler. Use `-- --list-groups` to discover chapters and `-- --group errors` to see the expected diagnostics for individual examples. ([#309](https://github.com/wstein/prettier-plugin-flix/pull/309))
+
 ## [0.3.0] - 2026-11-29
 
 The compiler and standard-library release checks for Flix 0.81.0 are required before publication; Flix 0.79.0 and 0.80.0 remain selectable.
