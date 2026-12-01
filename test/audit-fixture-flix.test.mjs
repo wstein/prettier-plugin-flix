@@ -44,9 +44,9 @@ test("group verdicts, version exclusions and JSON counts describe the selected b
     const error = { file: "error.md", line: 8, section: "Input", expected };
     const output = { ...input, line: 10, section: "Output" };
     const skipped = [{ ...input, file: "old.md" }];
-    function report(options) {
+    function report(options, exclusions = skipped) {
         const lines = [];
-        reportResults([input, error, output], skipped, {
+        reportResults([input, error, output], exclusions, {
             expectedErrors: 1, failures: [{ ...output, diagnostics: [] }],
         }, "0.81.0", options, (...args) => lines.push(args));
         return lines;
@@ -63,6 +63,7 @@ test("group verdicts, version exclusions and JSON counts describe the selected b
         failed: 1, failedInputs: 0, outputOnlyFailures: 1 }]);
     assert.ok(report({}).every(([line]) => !String(line).startsWith("PASS")));
     assert.ok(report({ "pinned-only": true }).every(([line]) => !String(line).includes("old.md")));
+    assert.ok(report({}, []).every(([line]) => !String(line).startsWith("Outside the Flix")));
     for (const pinnedOnly of [true, false]) {
         const [[json]] = report({ json: true, "pinned-only": pinnedOnly });
         const parsed = JSON.parse(json);
