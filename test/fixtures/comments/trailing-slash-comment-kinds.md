@@ -12,7 +12,8 @@ def a(): Int32 = 1 //// Four
 def longer(): Int32 = 2 ///// Five
 def b(): Int32 = 3 // Two
 
-def lone(): Int32 = 4 ///
+///
+def lone(): Int32 = 4
 def normalAfter(): Int32 = 7 // Two
 
 def isolated(): Int32 = 8 //// Solo
@@ -33,7 +34,8 @@ def a(): Int32 = 1       //// Four
 def longer(): Int32 = 2  ///// Five
 def b(): Int32 = 3       // Two
 
-def lone(): Int32 = 4 ///
+///
+def lone(): Int32 = 4
 def normalAfter(): Int32 = 7  // Two
 
 def isolated(): Int32 = 8  //// Solo
@@ -51,7 +53,8 @@ def a(): Int32 = 1       //// Four
 def longer(): Int32 = 2  ///// Five
 def b(): Int32 = 3       // Two
 
-def lone(): Int32 = 4 ///
+///
+def lone(): Int32 = 4
 def normalAfter(): Int32 = 7  // Two
 
 def isolated(): Int32 = 8  //// Solo
