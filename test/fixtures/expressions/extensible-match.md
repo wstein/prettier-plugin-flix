@@ -9,7 +9,7 @@ source: "https://github.com/flix/flix/blob/v0.80.0/main/test/ca/uwaterloo/flix/l
 ```flix
 def f(): Int32 =
     ematch xvar A(123) {
-        case A(_x) => _x
+        case A(x) => x
     }
 ```
 
@@ -18,6 +18,6 @@ def f(): Int32 =
 ```flix
 def f(): Int32 =
     ematch xvar A(123) {
-        case A(_x) => _x
+        case A(x) => x
     }
 ```
