@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Preserve comments before a pipeline binding
 options: { printWidth: 40 }
 ---
@@ -6,18 +7,20 @@ options: { printWidth: 40 }
 ## Input
 
 ```flix
-def f( /* note */ ) = { /* note */  let x = a |> f(x -> extraordinarilyLongFunctionName() |> VeryLongModuleName.extraordinarilyLongFunctionName(y -> y)) // note
+def example( /* note */ a: Int32): Int32 = { /* note */  let x = a |> f(_x -> extraordinarilyLongFunctionName() |> VeryLongModuleName.extraordinarilyLongFunctionName(y -> y)) // note
 ; x }
 ```
 
 ## Output
 
 ```flix
-def f( /* note */) = {
+def example(
+    /* note */ a: Int32
+): Int32 = {
     /* note */ let x =
         a
             |> f(
-                x ->
+                _x ->
                     extraordinarilyLongFunctionName()
                         |> VeryLongModuleName.extraordinarilyLongFunctionName(
                             y -> y

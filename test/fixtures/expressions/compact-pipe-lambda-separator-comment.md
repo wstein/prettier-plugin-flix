@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Keep a separator comment on a nested pipeline idempotent
 options: { printWidth: 100 }
 ---
@@ -6,14 +7,14 @@ options: { printWidth: 100 }
 ## Input
 
 ```flix
-def f() = {let missing = screens() |> List.flatMap(source -> screens() |> List.filterMap(target -> if (leadsTo(paths, source, target)) None else Some((source, target)))) // note
+def example(): List[(String, String)] = {let missing = screens() |> List.flatMap(source -> screens() |> List.filterMap(target -> if (leadsTo(paths(), source, target)) None else Some((source, target)))) // note
 ; missing}
 ```
 
 ## Output
 
 ```flix
-def f() = {
+def example(): List[(String, String)] = {
     let missing =
         screens()
             |> List.flatMap(
@@ -21,7 +22,10 @@ def f() = {
                     screens()
                         |> List.filterMap(
                             target ->
-                                if (leadsTo(paths, source, target)) None else Some((source, target))
+                                if (leadsTo(paths(), source, target))
+                                    None
+                                else
+                                    Some((source, target))
                         )
             );  // note
     missing
@@ -29,7 +33,7 @@ def f() = {
 ```
 
 ```flix printWidth=60
-def f() = {
+def example(): List[(String, String)] = {
     let missing =
         screens()
             |> List.flatMap(
@@ -39,7 +43,7 @@ def f() = {
                             target ->
                                 if (
                                     leadsTo(
-                                        paths,
+                                        paths(),
                                         source,
                                         target
                                     )

@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Count module indentation for a pipeline doc comment head
 options: { printWidth: 51 }
 ---
@@ -6,7 +7,7 @@ options: { printWidth: 51 }
 ## Input
 
 ```flix
-mod M { def f() = { let x = a |> f(abcdefghijklmnopqrstuv -> /// note
+mod M { def example(a: Int32): Int32 = { let x = a |> f(abcdefghijklmnopqrstuv -> /// note
  g(x)); x }}
 ```
 
@@ -14,7 +15,7 @@ mod M { def f() = { let x = a |> f(abcdefghijklmnopqrstuv -> /// note
 
 ```flix
 mod M {
-    def f() = {
+    def example(a: Int32): Int32 = {
         let x = a
             |> f(abcdefghijklmnopqrstuv -> /// note
                 g(x)
@@ -26,7 +27,7 @@ mod M {
 
 ```flix printWidth=50
 mod M {
-    def f() = {
+    def example(a: Int32): Int32 = {
         let x = a |> f(
             abcdefghijklmnopqrstuv -> /// note
                 g(x)

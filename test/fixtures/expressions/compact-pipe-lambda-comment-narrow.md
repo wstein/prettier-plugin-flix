@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Fall back when the shortened pipeline comment head is too wide
 options: { printWidth: 41 }
 ---
@@ -6,14 +7,14 @@ options: { printWidth: 41 }
 ## Input
 
 ```flix
-def f() = { let missingValues = a |> f(x -> // comment123456789012
+def example(a: Int32): Int32 = { let missingValues = a |> f(x -> // comment123456789012
  g(x)); missingValues }
 ```
 
 ## Output
 
 ```flix
-def f() = {
+def example(a: Int32): Int32 = {
     let missingValues = a
         |> f(x ->  // comment123456789012
             g(x));
@@ -22,7 +23,7 @@ def f() = {
 ```
 
 ```flix printWidth=40
-def f() = {
+def example(a: Int32): Int32 = {
     let missingValues = a |> f(
         x ->  // comment123456789012
             g(x));

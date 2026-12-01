@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [assert, validation] }
 title: "Applicative for with tuple patterns"
 group: "Additional language constructs"
 source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Exp.ForA.flix#L160"

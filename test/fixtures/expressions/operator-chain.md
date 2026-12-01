@@ -6,13 +6,19 @@ description: "A long addition chain wraps before each operator so the continuati
 ## Input
 
 ```flix
-def total(): Int32 = alphaAlphaAlpha + betaBetaBeta + gammaGammaGamma + deltaDeltaDelta + epsilonEpsilon
+def total(alphaAlphaAlpha: Int32, betaBetaBeta: Int32, gammaGammaGamma: Int32, deltaDeltaDelta: Int32, epsilonEpsilon: Int32): Int32 = alphaAlphaAlpha + betaBetaBeta + gammaGammaGamma + deltaDeltaDelta + epsilonEpsilon
 ```
 
 ## Output
 
 ```flix
-def total(): Int32 =
+def total(
+    alphaAlphaAlpha: Int32,
+    betaBetaBeta: Int32,
+    gammaGammaGamma: Int32,
+    deltaDeltaDelta: Int32,
+    epsilonEpsilon: Int32
+): Int32 =
     alphaAlphaAlpha
         + betaBetaBeta
         + gammaGammaGamma

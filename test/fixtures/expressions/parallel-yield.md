@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [assert] }
 title: "Parallel binding with yield"
 group: "Additional language constructs"
 source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Exp.ParYield.flix#L21"

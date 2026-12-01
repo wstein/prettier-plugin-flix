@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [assert] }
 title: "Try and catch a Java exception"
 group: "Additional language constructs"
 source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Exp.Jvm.TryCatch.flix#L10"
@@ -7,6 +8,7 @@ source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Exp.Jvm.T
 ## Input
 
 ```flix
+import java.lang.Exception
 @Test
 def testNoException01(): Unit \ Assert =
     try {
@@ -19,6 +21,7 @@ def testNoException01(): Unit \ Assert =
 ## Output
 
 ```flix
+import java.lang.Exception
 @Test
 def testNoException01(): Unit \ Assert =
     try {

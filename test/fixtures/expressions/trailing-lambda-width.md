@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [trailing-lambda] }
 title: "Wrap a call before an oversized trailing lambda"
 description: "A trailing block-bodied lambda stays on the call line only when the call prefix fits."
 ---
@@ -6,7 +7,7 @@ description: "A trailing block-bodied lambda stays on the call line only when th
 ## Input
 
 ```flix
-def demo(): Unit = veryLongOperationNameWithCallback(anotherLongArgumentThatCanMove, message -> {
+def demo(anotherLongArgumentThatCanMove: String): Unit \ IO = veryLongOperationNameWithCallback(anotherLongArgumentThatCanMove, message -> {
     println(message);
     println(message)
 })
@@ -15,7 +16,9 @@ def demo(): Unit = veryLongOperationNameWithCallback(anotherLongArgumentThatCanM
 ## Output
 
 ```flix
-def demo(): Unit = veryLongOperationNameWithCallback(
+def demo(
+    anotherLongArgumentThatCanMove: String
+): Unit \ IO = veryLongOperationNameWithCallback(
     anotherLongArgumentThatCanMove,
     message -> {
         println(message);
@@ -25,8 +28,11 @@ def demo(): Unit = veryLongOperationNameWithCallback(
 ```
 
 ```flix printWidth=100
-def demo(): Unit = veryLongOperationNameWithCallback(anotherLongArgumentThatCanMove, message -> {
-    println(message);
-    println(message)
-})
+def demo(anotherLongArgumentThatCanMove: String): Unit \ IO = veryLongOperationNameWithCallback(
+    anotherLongArgumentThatCanMove,
+    message -> {
+        println(message);
+        println(message)
+    }
+)
 ```

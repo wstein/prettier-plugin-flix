@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [assert] }
 title: "Select a Java field"
 group: "Additional language constructs"
 source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Exp.Jvm.GetField.flix#L10"

@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Keep non-pipeline operators in ordinary layout
 options: { printWidth: 60 }
 ---
@@ -6,13 +7,13 @@ options: { printWidth: 60 }
 ## Input
 
 ```flix
-def f() = {let x = a >> f(y -> veryLongFunctionName(anotherLongFunctionName(y))); x}
+def example(a: Int32): Int32 = {let x = a >> f(y -> veryLongFunctionName(anotherLongFunctionName(y))); x}
 ```
 
 ## Output
 
 ```flix
-def f() = {
+def example(a: Int32): Int32 = {
     let x =
         a
             >> f(

@@ -14,12 +14,12 @@ use pkg::Mod
 def xs(): List[Int32] = 1::2::Nil
 
 def head(): Int32 = match 1::Nil {
-    case x::xs => x
+    case x::_xs => x
     case Nil => 0
 }
 
 def guarded(xs: List[Int32]): Int32 = match xs {
-    case x::y::_ => x
+    case x::_y::_ => x
     case _ => 0
 }
 
@@ -39,13 +39,13 @@ use pkg::Mod
 def xs(): List[Int32] = 1 :: 2 :: Nil
 
 def head(): Int32 = match 1 :: Nil {
-    case x :: xs => x
-    case Nil     => 0
+    case x :: _xs => x
+    case Nil      => 0
 }
 
 def guarded(xs: List[Int32]): Int32 = match xs {
-    case x :: y :: _ => x
-    case _           => 0
+    case x :: _y :: _ => x
+    case _            => 0
 }
 
 def long(): List[Int32] = 1000000 :: 2000000 :: 3000000 :: 4000000 :: Nil
@@ -63,15 +63,15 @@ use pkg::Mod
 def xs(): List[Int32] = 1 :: 2 :: Nil
 
 def head(): Int32 = match 1 :: Nil {
-    case x :: xs => x
-    case Nil     => 0
+    case x :: _xs => x
+    case Nil      => 0
 }
 
 def guarded(
     xs: List[Int32]
 ): Int32 = match xs {
-    case x :: y :: _ => x
-    case _           => 0
+    case x :: _y :: _ => x
+    case _            => 0
 }
 
 def long(): List[Int32] =

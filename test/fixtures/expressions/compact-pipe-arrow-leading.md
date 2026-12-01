@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Keep pipeline arrow comments with a fitting callback head
 options: { printWidth: 100 }
 ---
@@ -6,14 +7,14 @@ options: { printWidth: 100 }
 ## Input
 
 ```flix
-def f() = { let x = a |> f(x /* note */ -> // comment
+def example(a: Int32): Int32 = { let x = a |> f(x /* note */ -> // comment
  g(x)); x }
 ```
 
 ## Output
 
 ```flix
-def f() = {
+def example(a: Int32): Int32 = {
     let x = a |> f(x /* note */ ->  // comment
         g(x));
     x
@@ -21,7 +22,7 @@ def f() = {
 ```
 
 ```flix printWidth=80
-def f() = {
+def example(a: Int32): Int32 = {
     let x = a |> f(x /* note */ ->  // comment
         g(x));
     x

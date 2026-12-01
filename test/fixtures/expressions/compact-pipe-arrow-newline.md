@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Keep a pipeline arrow comment on its own line in ordinary layout
 options: { printWidth: 100 }
 ---
@@ -6,7 +7,7 @@ options: { printWidth: 100 }
 ## Input
 
 ```flix
-def f() = {let x = a |> f(x
+def example(a: Int32): Int32 = {let x = a |> f(x
  /* note */ -> // tail
  g(x)); x}
 ```
@@ -14,7 +15,7 @@ def f() = {let x = a |> f(x
 ## Output
 
 ```flix
-def f() = {
+def example(a: Int32): Int32 = {
     let x = a
         |> f(
             x

@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Keep a pipeline callback with another argument in ordinary layout
 options: { printWidth: 60 }
 ---
@@ -6,13 +7,13 @@ options: { printWidth: 60 }
 ## Input
 
 ```flix
-def f() = {let x = a |> f(y -> veryLongFunctionName(anotherLongFunctionName(y)), other); x}
+def example(a: Int32): Int32 = {let x = a |> f(y -> veryLongFunctionName(anotherLongFunctionName(y)), other()); x}
 ```
 
 ## Output
 
 ```flix
-def f() = {
+def example(a: Int32): Int32 = {
     let x =
         a
             |> f(
@@ -20,7 +21,7 @@ def f() = {
                     veryLongFunctionName(
                         anotherLongFunctionName(y)
                     ),
-                other
+                other()
             );
     x
 }

@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [assert] }
 title: "Select a message from a spawned task"
 group: "Additional language constructs"
 source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Exp.Concurrency.Select.flix#L5"

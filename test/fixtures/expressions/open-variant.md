@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [restrictable-expr] }
 title: "Open an extensible variant"
 group: "Additional language constructs"
 source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Def.ChooseStar.Simple.flix#L149"

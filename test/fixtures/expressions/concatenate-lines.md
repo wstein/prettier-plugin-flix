@@ -7,7 +7,7 @@ options: { printWidth: 35 }
 ## Input
 
 ```flix
-def summary(): String = {
+def summary(header: String, location: String, verification: String, guide: String): String = {
 header + "\n" + location + "\n" + verification + "\n" + guide
 }
 ```
@@ -15,7 +15,12 @@ header + "\n" + location + "\n" + verification + "\n" + guide
 ## Output
 
 ```flix
-def summary(): String = {
+def summary(
+    header: String,
+    location: String,
+    verification: String,
+    guide: String
+): String = {
     header + "\n" + location + "\n"
         + verification
         + "\n" + guide
@@ -23,7 +28,12 @@ def summary(): String = {
 ```
 
 ```flix printWidth=18
-def summary(): String = {
+def summary(
+    header: String,
+    location: String,
+    verification: String,
+    guide: String
+): String = {
     header + "\n"
         + location
         + "\n"
