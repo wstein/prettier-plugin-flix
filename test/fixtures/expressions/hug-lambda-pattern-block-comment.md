@@ -8,10 +8,10 @@ group: "Pipelines and calls"
 ## Input
 
 ```flix
-def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] \ Read[Static] =
+def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] =
     channels
         |> List.mapWithIndex(i -> match Admin.Admin(_, _, _, _, size, _, _, _ /* note */ ) -> {
-            (Ref.get(size) > 0, i)
+            (size > 0, i)
         })
         |> List.findLeft(match (b, _) -> b)
 ```
@@ -19,11 +19,11 @@ def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] \ Read[Static] =
 ## Output
 
 ```flix
-def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] \ Read[Static] =
+def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] =
     channels
         |> List.mapWithIndex(
             i -> match Admin.Admin(_, _, _, _, size, _, _, _ /* note */) -> {
-                (Ref.get(size) > 0, i)
+                (size > 0, i)
             }
         )
         |> List.findLeft(match (b, _) -> b)
@@ -31,7 +31,7 @@ def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] \ Read[Static] =
 
 ```flix printWidth=60
 def firstWithSize(channels: List[Admin]):
-    Option[(Bool, Int32)] \ Read[Static] =
+    Option[(Bool, Int32)] =
     channels
         |> List.mapWithIndex(
             i -> match Admin.Admin(
@@ -44,17 +44,17 @@ def firstWithSize(channels: List[Admin]):
                 _,
                 _ /* note */
             ) -> {
-                (Ref.get(size) > 0, i)
+                (size > 0, i)
             }
         )
         |> List.findLeft(match (b, _) -> b)
 ```
 
 ```flix printWidth=100
-def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] \ Read[Static] =
+def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] =
     channels
         |> List.mapWithIndex(i -> match Admin.Admin(_, _, _, _, size, _, _, _ /* note */) -> {
-            (Ref.get(size) > 0, i)
+            (size > 0, i)
         })
         |> List.findLeft(match (b, _) -> b)
 ```
