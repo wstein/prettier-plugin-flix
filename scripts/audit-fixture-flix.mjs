@@ -169,6 +169,15 @@ async function main(argv) {
         outputOnlyFailures: failures.filter(f => f.outputOnly).length };
     if (values.json) console.log(JSON.stringify({ version, counts: { ...counts, skipped: skipped.length }, failures, skipped }, null, 2));
     else {
+        if (values.group) {
+            for (const item of cases) {
+                if (failures.some(f => f.file === item.file && f.line === item.line)) continue;
+                const verdict = item.expected
+                    ? "EXPECTED ERROR " + item.expected.map(d => d.code).join(", ")
+                    : "PASS";
+                console.log(`${verdict}  ${item.file}:${item.line} (${item.section})`);
+            }
+        }
         for (const item of failures) console.log(item.file, item.outputOnly ? "Output (input passed)" : item.section, "line", item.line, JSON.stringify(item.options),
             item.diagnostics.map((d) => d.kind + " " + d.code + " at " + d.file + ":" + (d.markdownLine ?? d.line) + " " + d.message).join("; ") || "unexpected success");
         if (skipped.length && !values["pinned-only"]) {
