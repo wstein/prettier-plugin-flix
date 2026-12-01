@@ -10,47 +10,54 @@ options: { printWidth: 80 }
 
 ```flix
 def lists(): Unit =
-    discard List#{ /* c */ };
-    discard List#{
+    let _ = List#{ /* c */ };
+    let _ = List#{
 
         /* gap */
     };
-    discard List#{ /* a */ /* b */ };
-    discard List#{
+    let _ = List#{ /* a */ /* b */ };
+    let _ = List#{
         // a
 
         // b
-    }
+    };
+    ()
 
 def arrays(rc: Region[r]): Unit \ r =
-    discard Array#{ /* c */ } @ rc;
-    discard Array#{
+    let _ = Array#{ /* c */ } @ rc;
+    let _ = Array#{
 
         /* gap */
-    } @ rc
+    } @ rc;
+    ()
 
 def sets(): Unit =
-    discard Set#{ /* c */ }
+    let _ = Set#{ /* c */ };
+    ()
 
 def maps(): Unit =
-    discard Map#{ /* c */ }
+    let _ = Map#{ /* c */ };
+    ()
 
 def vectors(): Unit =
-    discard Vector#{ /* c */ }
+    let _ = Vector#{ /* c */ };
+    ()
 
 def records(): Unit =
-    discard { /* c */ };
-    discard {
+    let _ = { /* c */ };
+    let _ = {
 
         /* gap */
-    }
+    };
+    ()
 
 def schemas(): Unit =
-    discard #{ /* c */ };
-    discard #{
+    let _ = #{ /* c */ };
+    let _ = #{
 
         /* gap */
-    }
+    };
+    ()
 
 type alias SchemaGap = #{
 
@@ -67,13 +74,13 @@ def paramsGap(
 ): Unit = ()
 
 def callGap(): Unit =
-    discard g(
+    g(
 
         // gap
     )
 
 def unitGap(): Unit =
-    discard (
+    (
 
         // gap
     )
@@ -92,60 +99,67 @@ def g(): Unit = ()
 
 ```flix
 def lists(): Unit =
-    discard List#{
+    let _ = List#{
         /* c */
     };
-    discard List#{
+    let _ = List#{
         /* gap */
     };
-    discard List#{
+    let _ = List#{
         /* a */
         /* b */
     };
-    discard List#{
+    let _ = List#{
         // a
 
         // b
-    }
+    };
+    ()
 
 def arrays(rc: Region[r]): Unit \ r =
-    discard Array#{
+    let _ = Array#{
         /* c */
     } @ rc;
-    discard Array#{
+    let _ = Array#{
         /* gap */
-    } @ rc
+    } @ rc;
+    ()
 
 def sets(): Unit =
-    discard Set#{
+    let _ = Set#{
         /* c */
-    }
+    };
+    ()
 
 def maps(): Unit =
-    discard Map#{
+    let _ = Map#{
         /* c */
-    }
+    };
+    ()
 
 def vectors(): Unit =
-    discard Vector#{
+    let _ = Vector#{
         /* c */
-    }
+    };
+    ()
 
 def records(): Unit =
-    discard {
+    let _ = {
         /* c */
     };
-    discard {
+    let _ = {
         /* gap */
-    }
+    };
+    ()
 
 def schemas(): Unit =
-    discard #{
+    let _ = #{
         /* c */
     };
-    discard #{
+    let _ = #{
         /* gap */
-    }
+    };
+    ()
 
 type alias SchemaGap = #{
     /* gap */
@@ -160,12 +174,12 @@ def paramsGap(
 ): Unit = ()
 
 def callGap(): Unit =
-    discard g(
+    g(
         // gap
     )
 
 def unitGap(): Unit =
-    discard (
+    (
         // gap
     )
 
@@ -180,60 +194,67 @@ def g(): Unit = ()
 
 ```flix printWidth=40
 def lists(): Unit =
-    discard List#{
+    let _ = List#{
         /* c */
     };
-    discard List#{
+    let _ = List#{
         /* gap */
     };
-    discard List#{
+    let _ = List#{
         /* a */
         /* b */
     };
-    discard List#{
+    let _ = List#{
         // a
 
         // b
-    }
+    };
+    ()
 
 def arrays(rc: Region[r]): Unit \ r =
-    discard Array#{
+    let _ = Array#{
         /* c */
     } @ rc;
-    discard Array#{
+    let _ = Array#{
         /* gap */
-    } @ rc
+    } @ rc;
+    ()
 
 def sets(): Unit =
-    discard Set#{
+    let _ = Set#{
         /* c */
-    }
+    };
+    ()
 
 def maps(): Unit =
-    discard Map#{
+    let _ = Map#{
         /* c */
-    }
+    };
+    ()
 
 def vectors(): Unit =
-    discard Vector#{
+    let _ = Vector#{
         /* c */
-    }
+    };
+    ()
 
 def records(): Unit =
-    discard {
+    let _ = {
         /* c */
     };
-    discard {
+    let _ = {
         /* gap */
-    }
+    };
+    ()
 
 def schemas(): Unit =
-    discard #{
+    let _ = #{
         /* c */
     };
-    discard #{
+    let _ = #{
         /* gap */
-    }
+    };
+    ()
 
 type alias SchemaGap = #{
     /* gap */
@@ -248,12 +269,12 @@ def paramsGap(
 ): Unit = ()
 
 def callGap(): Unit =
-    discard g(
+    g(
         // gap
     )
 
 def unitGap(): Unit =
-    discard (
+    (
         // gap
     )
 
