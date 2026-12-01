@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { accepts, catalog, selectBlocks } from "../scripts/audit-fixture-flix.mjs";
+import { accepts, catalog, reportResults, selectBlocks } from "../scripts/audit-fixture-flix.mjs";
 import { parseFixture } from "./fixture.mjs";
 
 const script = "scripts/audit-fixture-flix.mjs";
@@ -37,6 +37,38 @@ test("a version-pinned output brings its input into the matching compiler run", 
     assert.deepEqual(selected("0.80.0").map(b => b.block), [fixture.input, fixture.outputs[0]]);
     assert.deepEqual(selected("0.81.0"), []);
     assert.deepEqual(selectBlocks(fixture, "0.79.0", true, true), selected("0.79.0").slice(0, 1));
+});
+
+test("group verdicts, version exclusions and JSON counts describe the selected blocks", () => {
+    const input = { file: "a.md", line: 4, section: "Input", options: {} };
+    const error = { file: "error.md", line: 8, section: "Input", expected };
+    const output = { ...input, line: 10, section: "Output" };
+    const skipped = [{ ...input, file: "old.md" }];
+    function report(options) {
+        const lines = [];
+        reportResults([input, error, output], skipped, {
+            expectedErrors: 1, failures: [{ ...output, diagnostics: [] }],
+        }, "0.81.0", options, (...args) => lines.push(args));
+        return lines;
+    }
+    const grouped = report({ group: "comments" });
+    assert.deepEqual(grouped.slice(0, -1), [
+        ["PASS  a.md:4 (Input)"], ["EXPECTED ERROR E6518  error.md:8 (Input)"],
+        ["a.md", "Output (input passed)", "line", 10, "{}", "unexpected success"],
+        ["Outside the Flix 0.81.0 selection (1 block):"], ["  old.md:4 (Input)"],
+    ]);
+    assert.equal(grouped.filter(args => args.includes("Output (input passed)")).length, 1);
+    assert.ok(grouped.some(([line]) => line === "  old.md:4 (Input)"));
+    assert.deepEqual(grouped.at(-1), [{ checked: 3, passed: 1, expectedErrors: 1,
+        failed: 1, failedInputs: 0, outputOnlyFailures: 1 }]);
+    assert.ok(report({}).every(([line]) => !String(line).startsWith("PASS")));
+    assert.ok(report({ "pinned-only": true }).every(([line]) => !String(line).includes("old.md")));
+    for (const pinnedOnly of [true, false]) {
+        const [[json]] = report({ json: true, "pinned-only": pinnedOnly });
+        const parsed = JSON.parse(json);
+        assert.deepEqual(parsed.skipped, skipped);
+        assert.equal(parsed.counts.skipped, parsed.skipped.length);
+    }
 });
 
 test("a stub environment is explicit and cannot refer outside its directory", () => {
