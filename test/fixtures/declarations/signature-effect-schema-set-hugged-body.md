@@ -1,6 +1,6 @@
 ---
-title: "Count the hugged body after a schema-row effect set like a braced set"
-description: "A `#{ ... }` effect set is braced like `{ ... }`, so a break before it reserves room for `=` and a hugged region body (#92)."
+title: "Keep a schema return type together with a region body"
+description: "A Datalog schema in return position precedes the equals sign and a region block."
 group: "Calls and function signatures"
 options: { printWidth: 50 }
 ---
@@ -9,8 +9,8 @@ options: { printWidth: 50 }
 
 ```flix
 mod M {
-    pub def shuffle(rc1: Region[r1], d: MutDeque[a, r2]): MutDeque[a, r1] \ #{ R(Int32), S(Int32), T(Int32) } = region rc3 {
-        result
+    pub def relations(first: Int32, second: Int32, third: Int32): #{ R(Int32), S(Int32), T(Int32) } = region _rc3 {
+        #{ R(first). S(second). T(third). }
     }
 }
 ```
@@ -19,30 +19,28 @@ mod M {
 
 ```flix
 mod M {
-    pub def shuffle(
-        rc1: Region[r1],
-        d: MutDeque[a, r2]
-    ): MutDeque[a, r1] \ #{
+    pub def relations(
+        first: Int32,
+        second: Int32,
+        third: Int32
+    ): #{
         R(Int32),
         S(Int32),
         T(Int32)
-    } = region rc3 {
-        result
+    } = region _rc3 {
+        #{ R(first). S(second). T(third). }
     }
 }
 ```
 
 ```flix printWidth=65
 mod M {
-    pub def shuffle(
-        rc1: Region[r1],
-        d: MutDeque[a, r2]
-    ): MutDeque[a, r1] \ #{
-        R(Int32),
-        S(Int32),
-        T(Int32)
-    } = region rc3 {
-        result
+    pub def relations(
+        first: Int32,
+        second: Int32,
+        third: Int32
+    ): #{ R(Int32), S(Int32), T(Int32) } = region _rc3 {
+        #{ R(first). S(second). T(third). }
     }
 }
 ```

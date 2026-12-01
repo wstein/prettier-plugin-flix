@@ -1,6 +1,7 @@
 ---
+compiler: { stubs: [operation-types, bool-index, restrictable-expr] }
 title: "Format Flix 0.81 effect operation types"
-description: "Exercise accepted operation type syntax; the compiler rejects several cases for unresolved names or incompatible kinds."
+description: "Operation results use value types, with Boolean, effect and case-set operators at their respective kinds."
 group: "Types and constraints"
 minVersion: "0.81.0"
 options: { flixVersion: "0.81.0", printWidth: 60 }
@@ -13,15 +14,15 @@ eff Operations {
     def apply(): Result[IoError, Bool]
     def arrow(): VeryLongInputType -> VeryLongOtherType -> VeryLongReturnType
     def effect(): Int32 -> Int32 \ IO
-    def ascribed(): a: Type
-    def unary(): not a
-    def conjunction(): a and b
-    def disjunction(): a or b
-    def exclusive(): a xor b
-    def intersection(): a & b
-    def sum(): a + b
-    def regionAnd(): a rvand b
-    def regionAdd(): a rvadd b
+    def ascribed(): Int32: Type
+    def unary(): B[not false]
+    def conjunction(): B[true and false]
+    def disjunction(): B[true or false]
+    def exclusive(): B[true xor false]
+    def intersection(): Unit -> Unit \ (IO & Chan)
+    def sum(): Unit -> Unit \ (IO + Chan)
+    def regionAnd(): Expr[<Expr.Var> rvand <Expr.Cst>]
+    def regionAdd(): Expr[<Expr.Var> rvadd <Expr.Cst>]
 }
 ```
 
@@ -34,14 +35,14 @@ eff Operations {
         VeryLongOtherType ->
             VeryLongReturnType
     def effect(): Int32 -> Int32 \ IO
-    def ascribed(): a: Type
-    def unary(): not a
-    def conjunction(): a and b
-    def disjunction(): a or b
-    def exclusive(): a xor b
-    def intersection(): a & b
-    def sum(): a + b
-    def regionAnd(): a rvand b
-    def regionAdd(): a rvadd b
+    def ascribed(): Int32: Type
+    def unary(): B[not false]
+    def conjunction(): B[true and false]
+    def disjunction(): B[true or false]
+    def exclusive(): B[true xor false]
+    def intersection(): Unit -> Unit \ (IO & Chan)
+    def sum(): Unit -> Unit \ (IO + Chan)
+    def regionAnd(): Expr[<Expr.Var> rvand <Expr.Cst>]
+    def regionAdd(): Expr[<Expr.Var> rvadd <Expr.Cst>]
 }
 ```
