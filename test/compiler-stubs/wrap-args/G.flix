@@ -1,1 +1,2 @@
-pub def g(a: Int32, b: Int32, c: Int32, d: Int32): Int32 = a + b + c + d
+pub def g(a: String, b: String, c: String, d: String): Int32 =
+    String.length(a) + String.length(b) + String.length(c) + String.length(d)
