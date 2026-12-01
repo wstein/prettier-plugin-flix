@@ -25,12 +25,12 @@ pub def notes[a: Type](first: a, second: a): String with
 
 pub trait ValueFormat[a: Type] with ToString[a], Eq[a], Hash[a] {}
 
-enum Box[a] {
-    case Box(a)
+enum Parcel[a] {
+    case Parcel(a)
 }
 
-instance Eq[Box[a]] with Eq[a], Hash[a], ToString[a], Order[a], LowerBound[a] {
-    pub def eq(x: Box[a], y: Box[a]): Bool = ???
+instance Eq[Parcel[a]] with Hash[a], ToString[a], Order[a], LowerBound[a] {
+    pub def eq(x: Parcel[a], y: Parcel[a]): Bool = match (x, y) { case (Parcel.Parcel(v), Parcel.Parcel(w)) => v == w }
 }
 ```
 
@@ -76,17 +76,21 @@ pub trait ValueFormat[a: Type] with
     Eq[a],
     Hash[a] {}
 
-enum Box[a] {
-    case Box(a)
+enum Parcel[a] {
+    case Parcel(a)
 }
 
-instance Eq[Box[a]] with
-    Eq[a],
+instance Eq[Parcel[a]] with
     Hash[a],
     ToString[a],
     Order[a],
     LowerBound[a] {
-    pub def eq(x: Box[a], y: Box[a]): Bool = ???
+    pub def eq(x: Parcel[a], y: Parcel[a]): Bool = match (
+        x,
+        y
+    ) {
+        case (Parcel.Parcel(v), Parcel.Parcel(w)) => v == w
+    }
 }
 ```
 
@@ -144,20 +148,24 @@ pub trait ValueFormat[a: Type] with
     Eq[a],
     Hash[a] {}
 
-enum Box[a] {
-    case Box(a)
+enum Parcel[a] {
+    case Parcel(a)
 }
 
-instance Eq[Box[a]] with
-    Eq[a],
+instance Eq[Parcel[a]] with
     Hash[a],
     ToString[a],
     Order[a],
     LowerBound[a] {
     pub def eq(
-        x: Box[a],
-        y: Box[a]
-    ): Bool = ???
+        x: Parcel[a],
+        y: Parcel[a]
+    ): Bool = match (x, y) {
+        case (
+            Parcel.Parcel(v),
+            Parcel.Parcel(w)
+        ) => v == w
+    }
 }
 ```
 
@@ -185,12 +193,14 @@ pub def notes[a: Type] (first: a, second: a): String with
 
 pub trait ValueFormat[a: Type] with ToString[a], Eq[a], Hash[a] {}
 
-enum Box[a] {
-    case Box(a)
+enum Parcel[a] {
+    case Parcel(a)
 }
 
-instance Eq[Box[a]] with Eq[a], Hash[a], ToString[a], Order[a], LowerBound[a] {
-    pub def eq(x: Box[a], y: Box[a]): Bool = ???
+instance Eq[Parcel[a]] with Hash[a], ToString[a], Order[a], LowerBound[a] {
+    pub def eq(x: Parcel[a], y: Parcel[a]): Bool = match (x, y) {
+        case (Parcel.Parcel(v), Parcel.Parcel(w)) => v == w
+    }
 }
 ```
 
@@ -214,11 +224,11 @@ pub def notes[a: Type] (first: a, second: a): String with
 
 pub trait ValueFormat[a: Type] with ToString[a], Eq[a], Hash[a] {}
 
-enum Box[a] {
-    case Box(a)
+enum Parcel[a] {
+    case Parcel(a)
 }
 
-instance Eq[Box[a]] with Eq[a], Hash[a], ToString[a], Order[a], LowerBound[a] {
-    pub def eq(x: Box[a], y: Box[a]): Bool = ???
+instance Eq[Parcel[a]] with Hash[a], ToString[a], Order[a], LowerBound[a] {
+    pub def eq(x: Parcel[a], y: Parcel[a]): Bool = match (x, y) { case (Parcel.Parcel(v), Parcel.Parcel(w)) => v == w }
 }
 ```
