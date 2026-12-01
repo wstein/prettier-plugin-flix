@@ -11,19 +11,23 @@ import { parseArgs, promisify } from "node:util";
 import { findFixtures, loadFixture, relativeTo } from "../test/fixture.mjs";
 import { compareFlixVersions } from "../docs/assets/js/playground-example-versions.js";
 
-const RELEASE = "0.81.0";
-const JAR_SHA256 = "8adc20d60e2a6227aa167782448032eb17a87b5591af7a40c18f3289732c9b74";
+const DEFAULT_VERSION = "0.81.0";
+const jarChecksums = new Map([
+    ["0.79.0", "8fad2aa09567a7edabcc43f4101fa6199131df2c22929e001c87659d764f6dcf"],
+    ["0.80.0", "0e9dec1e93071ada5eaba2e187499f0880b574e7e4ef62937d6f31c661c1fda0"],
+    ["0.81.0", "8adc20d60e2a6227aa167782448032eb17a87b5591af7a40c18f3289732c9b74"],
+]);
 const root = fileURLToPath(new URL("..", import.meta.url));
 const fixturesRoot = join(root, "test/fixtures");
 const driver = join(root, "scripts/FlixFixtureAudit.java");
 const run = promisify(execFile);
 
-async function ensureJar(explicit) {
+async function ensureJar(explicit, version) {
     if (explicit || process.env.FLIX_AUDIT_JAR) return resolve(explicit || process.env.FLIX_AUDIT_JAR);
     const cache = process.env.FLIX_AUDIT_CACHE
         ? resolve(process.env.FLIX_AUDIT_CACHE)
         : join(process.env.XDG_CACHE_HOME ?? join(process.env.HOME ?? tmpdir(), ".cache"), "prettier-plugin-flix");
-    const path = join(cache, `flix-${RELEASE}.jar`);
+    const path = join(cache, `flix-${version}.jar`);
     try {
         await access(path);
         return path;
@@ -31,8 +35,8 @@ async function ensureJar(explicit) {
         if (error.code !== "ENOENT") throw error;
     }
     await mkdir(cache, { recursive: true });
-    const url = `https://github.com/flix/flix/releases/download/v${RELEASE}/flix.jar`;
-    process.stderr.write(`Downloading Flix ${RELEASE} to ${path}…\n`);
+    const url = `https://github.com/flix/flix/releases/download/v${version}/flix.jar`;
+    process.stderr.write(`Downloading Flix ${version} to ${path}…\n`);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`failed to download ${url}: HTTP ${res.status}`);
     const dir = await mkdtemp(join(cache, "download-"));
@@ -65,16 +69,40 @@ export function accepts(result, expected, snippet) {
         expected.every((e) => result.diagnostics.some((d) => e.code === d.code && e.line === d.line));
 }
 
+export function selectBlocks({ meta, input, outputs }, version, pinnedOnly = false, inputsOnly = false) {
+    const compatible = (!meta.minVersion || compareFlixVersions(version, meta.minVersion) >= 0) &&
+        (!meta.maxVersion || compareFlixVersions(version, meta.maxVersion) <= 0) &&
+        (!meta.compiler?.version || meta.compiler.version === version);
+    function select(block) {
+        const options = { ...meta.options, ...block.options };
+        const pinned = options.flixVersion ?? meta.compiler?.version;
+        const eligible = compatible && (!pinned || pinned === version) &&
+            (!pinnedOnly || pinned === version || meta.maxVersion === version);
+        return { block, options, eligible };
+    }
+    const source = select(input);
+    const variants = outputs.map(select);
+    // Compare each selected output against the same source under that compiler.
+    if (!source.eligible && variants.some(variant => variant.eligible)) {
+        source.eligible = true;
+        source.options.flixVersion = version;
+    }
+    return inputsOnly ? [source] : [source, ...variants];
+}
+
 async function main(argv) {
     const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {
+        "flix-version": { type: "string", default: DEFAULT_VERSION }, "pinned-only": { type: "boolean" },
         group: { type: "string" }, "list-groups": { type: "boolean" },
         "inputs-only": { type: "boolean" }, json: { type: "boolean" }, help: { type: "boolean" },
     } });
     if (values.help) {
-        console.log("npm run audit:fixture-flix -- [flix.jar] [--list-groups | --group <chapter[/group]>] [--inputs-only] [--json]");
+        console.log("npm run audit:fixture-flix -- [flix.jar] [--list-groups | --group <chapter[/group]>] [--flix-version <version>] [--pinned-only] [--inputs-only] [--json]");
         return;
     }
     if (positionals.length > 1) throw new Error("Expected at most one compiler JAR path");
+    const version = values["flix-version"];
+    if (!jarChecksums.has(version)) throw new Error("Unsupported Flix version: " + version);
     const fixtures = catalog();
     const groups = new Map();
     for (const { chapter, group } of fixtures) {
@@ -89,16 +117,12 @@ async function main(argv) {
     const cases = [];
     for (const { file, chapter, group, fixture } of fixtures) {
         if (values.group && values.group !== chapter && values.group !== group) continue;
-        const { meta, input, outputs, eol, lines } = fixture;
-        const blocks = [input, ...(values["inputs-only"] ? [] : outputs)];
-        for (const block of blocks) {
-            const options = { ...meta.options, ...block.options };
+        const { meta, eol, lines } = fixture;
+        const selected = selectBlocks(fixture, version, values["pinned-only"], values["inputs-only"]);
+        for (const { block, options, eligible } of selected) {
             const id = { file, group, section: block.section, line: block.line, options };
-            if ((meta.minVersion && compareFlixVersions(RELEASE, meta.minVersion) < 0) ||
-                (meta.maxVersion && compareFlixVersions(RELEASE, meta.maxVersion) > 0) ||
-                (options.flixVersion && options.flixVersion !== RELEASE) ||
-                (meta.compiler?.version && meta.compiler.version !== RELEASE)) {
-                skipped.push({ ...id, reason: "outside compiler version" });
+            if (!eligible) {
+                skipped.push({ ...id, reason: "outside compiler version selection" });
                 continue;
             }
             if (meta.status === "error" && !meta.compiler?.errors) {
@@ -129,7 +153,7 @@ async function main(argv) {
             current = next;
             completed = count;
             if (process.stderr.isTTY || completed === total) progress();
-        });
+        }, version);
     } finally {
         clearInterval(heartbeat);
         if (process.stderr.isTTY) process.stderr.write("\n");
@@ -143,7 +167,7 @@ async function main(argv) {
     const counts = { checked: cases.length, passed: cases.length - expectedErrors - failures.length,
         expectedErrors, failed: failures.length, failedInputs: failedInputs.size,
         outputOnlyFailures: failures.filter(f => f.outputOnly).length, skipped: skipped.length };
-    if (values.json) console.log(JSON.stringify({ version: RELEASE, counts, failures, skipped }, null, 2));
+    if (values.json) console.log(JSON.stringify({ version, counts, failures, skipped }, null, 2));
     else {
         for (const item of failures) console.log(item.file, item.outputOnly ? "Output (input passed)" : item.section, "line", item.line, JSON.stringify(item.options),
             item.diagnostics.map((d) => d.kind + " " + d.code + " at " + d.file + ":" + (d.markdownLine ?? d.line) + " " + d.message).join("; ") || "unexpected success");
@@ -153,7 +177,7 @@ async function main(argv) {
 }
 
 /** All sources in a case share the same explicitly selected environment. */
-export async function checkCases(cases, jarPath, onProgress) {
+export async function checkCases(cases, jarPath, onProgress, version = DEFAULT_VERSION) {
     const dir = await mkdtemp(join(tmpdir(), "fixture-flix-"));
     try {
         const manifest = [];
@@ -179,9 +203,9 @@ export async function checkCases(cases, jarPath, onProgress) {
             environments.get(key).push(i);
         }
         if (environments.size) {
-            const jar = await ensureJar(jarPath);
-            if (createHash("sha256").update(await readFile(jar)).digest("hex") !== JAR_SHA256) {
-                throw new Error("Flix JAR checksum does not match the official " + RELEASE + " release: " + jar);
+            const jar = await ensureJar(jarPath, version);
+            if (createHash("sha256").update(await readFile(jar)).digest("hex") !== jarChecksums.get(version)) {
+                throw new Error("Flix JAR checksum does not match the official " + version + " release: " + jar);
             }
             let completed = 0;
             for (const [key, examples] of environments) {
@@ -190,7 +214,7 @@ export async function checkCases(cases, jarPath, onProgress) {
                 await writeFile(path, JSON.stringify(examples.map(i => manifest[i])));
                 onProgress?.(completed, cases[examples[0]]);
                 const task = run("java", ["-XX:ActiveProcessorCount=2", "-Xmx1g", "--class-path",
-                    jar, driver, RELEASE, path, ...packages], { cwd: dir });
+                    jar, driver, version, path, ...packages], { cwd: dir });
                 const lines = createInterface({ input: task.child.stdout });
                 lines.on("line", line => {
                     const match = /^AUDIT_DONE (\d+)$/.exec(line);
