@@ -7,7 +7,7 @@ options: { printWidth: 60 }
 ## Input
 
 ```flix
-def example(a: Int32): Int32 = {let x = a |> f(y -> veryLongFunctionName(anotherLongFunctionName(y)), other()); x}
+def example(a: Int32): Int32 = {let x = a |> start(y -> veryLongFunctionName(anotherLongFunctionName(y)), other()); x}
 ```
 
 ## Output
@@ -16,7 +16,7 @@ def example(a: Int32): Int32 = {let x = a |> f(y -> veryLongFunctionName(another
 def example(a: Int32): Int32 = {
     let x =
         a
-            |> f(
+            |> start(
                 y ->
                     veryLongFunctionName(
                         anotherLongFunctionName(y)

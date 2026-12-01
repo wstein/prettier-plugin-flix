@@ -1,13 +1,13 @@
 ---
 compiler: { stubs: [compact-pipe] }
-title: Fit pipeline doc comment heads independently
+title: Fit pipeline line comment heads independently
 options: { printWidth: 44 }
 ---
 
 ## Input
 
 ```flix
-def example(a: Int32): Int32 = { let missingValues = a |> f(x -> /// note
+def example(a: Int32): Int32 = { let missingValues = a |> f(x -> // note
  g(x)); missingValues }
 ```
 
@@ -15,9 +15,8 @@ def example(a: Int32): Int32 = { let missingValues = a |> f(x -> /// note
 
 ```flix
 def example(a: Int32): Int32 = {
-    let missingValues = a |> f(x -> /// note
-        g(x)
-    );
+    let missingValues = a |> f(x ->  // note
+        g(x));
     missingValues
 }
 ```
@@ -25,9 +24,8 @@ def example(a: Int32): Int32 = {
 ```flix printWidth=43
 def example(a: Int32): Int32 = {
     let missingValues = a
-        |> f(x -> /// note
-            g(x)
-        );
+        |> f(x ->  // note
+            g(x));
     missingValues
 }
 ```
