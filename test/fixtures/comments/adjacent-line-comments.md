@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [callback-call] }
 title: Line comments on neighboring tokens stay separate comments
 description: "A separator between two commented tokens must keep the comments on separate lines."
 group: "Line endings and comment placement"
@@ -7,11 +8,11 @@ group: "Line endings and comment placement"
 ## Input
 
 ```flix
-def a(): Unit = g(1 // before the comma
+def a(): Unit \ IO = g(1 // before the comma
     , // after the comma
     x -> { println(x) })
 
-def b(): Int32 = x + // after the operator
+def b(x: Int32, y: Int32): Int32 = x + // after the operator
     y
 
 def table():List[(String,Int32)]=List#{
@@ -24,13 +25,13 @@ def table():List[(String,Int32)]=List#{
 ## Output
 
 ```flix
-def a(): Unit = g(
+def a(): Unit \ IO = g(
     1,  // before the comma
     // after the comma
     x -> { println(x) }
 )
 
-def b(): Int32 = x +  // after the operator
+def b(x: Int32, y: Int32): Int32 = x +  // after the operator
     y
 
 def table(): List[(String, Int32)] = List#{

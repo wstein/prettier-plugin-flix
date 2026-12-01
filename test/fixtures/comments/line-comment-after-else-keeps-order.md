@@ -8,31 +8,31 @@ group: "Calls, blocks, and control flow"
 
 ```flix
 def inline(): Int32 = if (true) 1 else // note
-    x /* B */
+    2 /* B */
 
 def inner(): Int32 = if (true) 1 else // note
-    g(x /* B */, y)
+    Int32.max(2 /* B */, 3)
 
 def afterBlock(): Int32 = if (true) { 1 } else // note
-    x /* B */
+    2 /* B */
 
 def alone(): Int32 = if (true) 1 else // note
-    x
+    2
 
 def blockOnly(): Int32 = if (true) 1 else
-    x /* B */
+    2 /* B */
 
 def lead(): Int32 = if (true) 1 else // note
-    /* B */ x
+    /* B */ 2
 
 def leadInner(): Int32 = if (true) 1 else // note
-    g(/* B */ x)
+    Int32.abs(/* B */ 2)
 
 def blockTrail(): Int32 = if (true) 1 else /* c */
-    x /* B */
+    2 /* B */
 
 def blockThenLine(): Int32 = if (true) 1 else /* c */
-    x // d
+    2 // d
 ```
 
 ## Output
@@ -41,135 +41,135 @@ def blockThenLine(): Int32 = if (true) 1 else /* c */
 def inline(): Int32 = if (true)
     1
 else  // note
-    x /* B */
+    2 /* B */
 
 def inner(): Int32 = if (true)
     1
 else  // note
-    g(x /* B */, y)
+    Int32.max(2 /* B */, 3)
 
 def afterBlock(): Int32 = if (true) { 1 } else  // note
-    x /* B */
+    2 /* B */
 
-def alone(): Int32 = if (true) 1 else x  // note
+def alone(): Int32 = if (true) 1 else 2  // note
 
-def blockOnly(): Int32 = if (true) 1 else x /* B */
+def blockOnly(): Int32 = if (true) 1 else 2 /* B */
 
 def lead(): Int32 = if (true)
     1
 else  // note
-    /* B */ x
+    /* B */ 2
 
 def leadInner(): Int32 = if (true)
     1
 else  // note
-    g(/* B */ x)
+    Int32.abs(/* B */ 2)
 
-def blockTrail(): Int32 = if (true) 1 else /* c */ x /* B */
+def blockTrail(): Int32 = if (true) 1 else /* c */ 2 /* B */
 
-def blockThenLine(): Int32 = if (true) 1 else /* c */ x  // d
+def blockThenLine(): Int32 = if (true) 1 else /* c */ 2  // d
 ```
 
 ```flix printWidth=40
 def inline(): Int32 = if (true)
     1
 else  // note
-    x /* B */
+    2 /* B */
 
 def inner(): Int32 = if (true)
     1
 else  // note
-    g(x /* B */, y)
+    Int32.max(2 /* B */, 3)
 
 def afterBlock(): Int32 = if (true) {
     1
 } else  // note
-    x /* B */
+    2 /* B */
 
-def alone(): Int32 = if (true) 1 else x  // note
+def alone(): Int32 = if (true) 1 else 2  // note
 
 def blockOnly(): Int32 =
-    if (true) 1 else x /* B */
+    if (true) 1 else 2 /* B */
 
 def lead(): Int32 = if (true)
     1
 else  // note
-    /* B */ x
+    /* B */ 2
 
 def leadInner(): Int32 = if (true)
     1
 else  // note
-    g(/* B */ x)
+    Int32.abs(/* B */ 2)
 
 def blockTrail(): Int32 =
-    if (true) 1 else /* c */ x /* B */
+    if (true) 1 else /* c */ 2 /* B */
 
 def blockThenLine(): Int32 =
-    if (true) 1 else /* c */ x  // d
+    if (true) 1 else /* c */ 2  // d
 ```
 
 ```flix printWidth=60
 def inline(): Int32 = if (true)
     1
 else  // note
-    x /* B */
+    2 /* B */
 
 def inner(): Int32 = if (true)
     1
 else  // note
-    g(x /* B */, y)
+    Int32.max(2 /* B */, 3)
 
 def afterBlock(): Int32 = if (true) { 1 } else  // note
-    x /* B */
+    2 /* B */
 
-def alone(): Int32 = if (true) 1 else x  // note
+def alone(): Int32 = if (true) 1 else 2  // note
 
-def blockOnly(): Int32 = if (true) 1 else x /* B */
+def blockOnly(): Int32 = if (true) 1 else 2 /* B */
 
 def lead(): Int32 = if (true)
     1
 else  // note
-    /* B */ x
+    /* B */ 2
 
 def leadInner(): Int32 = if (true)
     1
 else  // note
-    g(/* B */ x)
+    Int32.abs(/* B */ 2)
 
-def blockTrail(): Int32 = if (true) 1 else /* c */ x /* B */
+def blockTrail(): Int32 = if (true) 1 else /* c */ 2 /* B */
 
-def blockThenLine(): Int32 = if (true) 1 else /* c */ x  // d
+def blockThenLine(): Int32 = if (true) 1 else /* c */ 2  // d
 ```
 
 ```flix printWidth=100
 def inline(): Int32 = if (true)
     1
 else  // note
-    x /* B */
+    2 /* B */
 
 def inner(): Int32 = if (true)
     1
 else  // note
-    g(x /* B */, y)
+    Int32.max(2 /* B */, 3)
 
 def afterBlock(): Int32 = if (true) { 1 } else  // note
-    x /* B */
+    2 /* B */
 
-def alone(): Int32 = if (true) 1 else x  // note
+def alone(): Int32 = if (true) 1 else 2  // note
 
-def blockOnly(): Int32 = if (true) 1 else x /* B */
+def blockOnly(): Int32 = if (true) 1 else 2 /* B */
 
 def lead(): Int32 = if (true)
     1
 else  // note
-    /* B */ x
+    /* B */ 2
 
 def leadInner(): Int32 = if (true)
     1
 else  // note
-    g(/* B */ x)
+    Int32.abs(/* B */ 2)
 
-def blockTrail(): Int32 = if (true) 1 else /* c */ x /* B */
+def blockTrail(): Int32 = if (true) 1 else /* c */ 2 /* B */
 
-def blockThenLine(): Int32 = if (true) 1 else /* c */ x  // d
+def blockThenLine(): Int32 = if (true) 1 else /* c */ 2  // d
 ```

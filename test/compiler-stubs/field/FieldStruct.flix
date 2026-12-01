@@ -1,2 +1,1 @@
-pub struct FieldStruct[r] { field: Int32 }
-pub type alias S = FieldStruct
+pub struct S[r] { mut field: Int32, mut fst: Int32, mut veryLongFieldName: Int32 }

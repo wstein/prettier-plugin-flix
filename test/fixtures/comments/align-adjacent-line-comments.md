@@ -10,7 +10,7 @@ source: "https://github.com/flix/book/blob/64d81bd6984ede06442ef7b63235092b9fe3c
 ```flix
 trait Animal[a] {
     pub def isMammal(x: a): Bool // OK, mentions a.
-    pub def numberOfGiraffes(): Int32 // NOT OK.
+    pub def numberOfGiraffes(x: a): Int32 // Mentions a too.
 }
 
 def sample(): Int32 = {
@@ -33,8 +33,8 @@ def sample(): Int32 = {
 
 ```flix
 trait Animal[a] {
-    pub def isMammal(x: a): Bool       // OK, mentions a.
-    pub def numberOfGiraffes(): Int32  // NOT OK.
+    pub def isMammal(x: a): Bool           // OK, mentions a.
+    pub def numberOfGiraffes(x: a): Int32  // Mentions a too.
 }
 
 def sample(): Int32 = {
@@ -56,7 +56,7 @@ def sample(): Int32 = {
 ```flix printWidth=48
 trait Animal[a] {
     pub def isMammal(x: a): Bool  // OK, mentions a.
-    pub def numberOfGiraffes(): Int32  // NOT OK.
+    pub def numberOfGiraffes(x: a): Int32  // Mentions a too.
 }
 
 def sample(): Int32 = {

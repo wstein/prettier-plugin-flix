@@ -7,8 +7,8 @@ group: "Calls, blocks, and control flow"
 ## Input
 
 ```flix
-def rules() = #{
-    P().
+def rules(): #{ P(Int32) } = #{
+    P(1).
     // first
 
     // second
@@ -25,8 +25,8 @@ def block(): Unit = {
 ## Output
 
 ```flix
-def rules() = #{
-    P().
+def rules(): #{ P(Int32) } = #{
+    P(1).
     // first
 
     // second

@@ -7,7 +7,7 @@ group: "Line endings and comment placement"
 ## Input
 
 ```flix
-def f(): Int32 = {
+def f(x: Int32, y: Int32): Int32 = {
     let a = x + y * 2 // note
     ;
     let b = a // first
@@ -19,7 +19,7 @@ def f(): Int32 = {
 ## Output
 
 ```flix
-def f(): Int32 = {
+def f(x: Int32, y: Int32): Int32 = {
     let a = x + y * 2;  // note
     let b = a;          // first
     // second

@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [callback-call] }
 title: Indented comment continuations after a comma
 description: "Source indentation distinguishes a continuation from a comment on the next item."
 group: "Line endings and comment placement"
@@ -7,7 +8,7 @@ group: "Line endings and comment placement"
 ## Input
 
 ```flix
-def a(): Unit = g(
+def a(): Unit \ IO = g(
     1,  // after the comma this is a pretty long comment saying
        // needing a second line...
           // and a third line
@@ -15,20 +16,20 @@ def a(): Unit = g(
     x -> { println(x) }
 )
 
-def b(): Unit = g(
+def b(): Int32 = Int32.max(
     100, // comment on 100
     // comment on 2
     2
 )
 
-def c(): Unit = g(
+def c(): Int32 = Int32.max(
     1, // comment on 1
 
         // comment on 2
     2
 )
 
-def d(): Unit = g(1, // comment on 1
+def d(): Int32 = Int32.max(1, // comment on 1
     // comment on 2
     2
 )
@@ -37,7 +38,7 @@ def d(): Unit = g(1, // comment on 1
 ## Output
 
 ```flix
-def a(): Unit = g(
+def a(): Unit \ IO = g(
     1,  // after the comma this is a pretty long comment saying
         // needing a second line...
         // and a third line
@@ -45,19 +46,19 @@ def a(): Unit = g(
     x -> { println(x) }
 )
 
-def b(): Unit = g(
+def b(): Int32 = Int32.max(
     100,  // comment on 100
     // comment on 2
     2
 )
 
-def c(): Unit = g(
+def c(): Int32 = Int32.max(
     1,  // comment on 1
     // comment on 2
     2
 )
 
-def d(): Unit = g(
+def d(): Int32 = Int32.max(
     1,  // comment on 1
     // comment on 2
     2
