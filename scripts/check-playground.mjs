@@ -201,8 +201,10 @@ test("the published browser bundle reports syntax error locations", async () => 
         error instanceof SyntaxError && error.loc?.start.line === 1 && error.loc.start.column > 0,
     );
     // CodeMirror keeps a trailing newline; EOF should still mark the content line.
-    const preview = await formatFlixPreview("def\n", {});
-    assert.deepEqual(preview.error.location, { line: 1, column: 4 });
+    for (const source of ["def\n", "def\n    \n", "def\r\n\t\r\n"]) {
+        const preview = await formatFlixPreview(source, {});
+        assert.deepEqual(preview.error.location, { line: 1, column: 4 });
+    }
 });
 
 test("the preview formats declarations around a damaged declaration and returns its error", async () => {
