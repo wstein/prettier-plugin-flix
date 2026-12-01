@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Count the pipeline arrow block comment in the fitting head
 options: { printWidth: 46 }
 ---
@@ -6,14 +7,14 @@ options: { printWidth: 46 }
 ## Input
 
 ```flix
-def f() = { let missingValues = a |> f(x -> /* note */
+def example(a: Int32): Int32 = { let missingValues = a |> f(x -> /* note */
  g(x)); missingValues }
 ```
 
 ## Output
 
 ```flix
-def f() = {
+def example(a: Int32): Int32 = {
     let missingValues = a |> f(x -> /* note */
         g(x)
     );
@@ -22,7 +23,7 @@ def f() = {
 ```
 
 ```flix printWidth=45
-def f() = {
+def example(a: Int32): Int32 = {
     let missingValues = a
         |> f(x -> /* note */
             g(x)
