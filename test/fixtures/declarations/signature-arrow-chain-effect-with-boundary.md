@@ -1,7 +1,7 @@
 ---
 compiler: { stubs: [arrow-boundaries] }
-title: "Arrow chain followed by an effect set and a with list keeps the effect word as the next word"
-description: "The word that follows a return type arrow chain is the start of the effect set, not of the `with` list: the chain moves to its own line when ` \\` fits after it there, even if ` with` would not."
+title: "Wrap a return arrow chain, effect sum and constraints separately"
+description: "The arrow chain stays together when it fits. An oversized effect sum breaks at its outer operators, and the final constraint list reserves room for the equals sign."
 group: "Types and constraints"
 options: { printWidth: 40 }
 ---
