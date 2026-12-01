@@ -474,6 +474,50 @@ for (const embedded of [false, true]) {
     });
 }
 
+test("embedded preview reveals the active cursor only when it leaves the viewport", async ({ page }) => {
+    const id = "signature-effect-set-match-dot-comment-boundaries";
+    await page.goto(siteUrl + "declarations/#" + id);
+    const editor = page.locator("#" + id + " [data-embedded-playground]").first();
+    const input = editor.getByRole("textbox", { name: "Flix input" });
+    const output = editor.getByRole("textbox", { name: "Preview" });
+    const top = () => output.evaluate(el => el.closest(".cm-scroller").scrollTop);
+    await expect(input).toBeVisible();
+    // A viewport that fits the source but only part of its formatted output.
+    await editor.evaluate(root => {
+        const input = root.querySelector("[data-input] .cm-content");
+        const height = input.scrollHeight + 4;
+        for (const pane of root.querySelectorAll(".cm-scroller")) pane.style.cssText +=
+            `height:${height}px;max-height:${height}px;flex:none`;
+    });
+    await input.press("Control+End");
+    await expect.poll(top).toBeGreaterThan(0);
+    expect(await input.evaluate(el => {
+        const pane = el.closest(".cm-scroller");
+        return pane.scrollHeight - pane.clientHeight;
+    })).toBe(0);
+    const lastLineVisible = () => output.evaluate(el => {
+        const bounds = el.closest(".cm-scroller").getBoundingClientRect();
+        const line = [...el.querySelectorAll(".cm-line")].findLast(node => node.textContent.includes("s.substring"));
+        const rect = line?.getBoundingClientRect();
+        return rect && rect.top >= bounds.top && rect.bottom <= bounds.bottom;
+    });
+    await expect.poll(lastLineVisible).toBe(true);
+    await input.press("End");
+    await page.keyboard.insertText(" // cursor edit");
+    await expect(editor.getByRole("status", { includeHidden: true })).toHaveText("");
+    await expect(output).toContainText("// cursor edit");
+    await expect.poll(lastLineVisible).toBe(true);
+    const atEnd = await top();
+    await input.press("Shift+ArrowLeft");
+    await expect.poll(top).toBe(atEnd);
+    await input.press("Control+Home");
+    await expect.poll(top).toBe(0);
+    await editor.getByRole("checkbox", { name: "Sync scroll" }).uncheck();
+    await input.press("Control+End");
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    expect(await top()).toBe(0);
+});
+
 test("sync scroll remaps after a preview replace without another scroll", async ({ page }) => {
     await page.setViewportSize({ width: 1450, height: 850 });
     await page.goto(siteUrl + "playground/");
