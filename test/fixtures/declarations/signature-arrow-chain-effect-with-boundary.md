@@ -16,12 +16,17 @@ pub def f13(_: (a, b), _: (c, d, e)): Int32 -> Int32 -> Txxxxxxxxxxxxx \ (ef - L
 
 ```flix
 pub def f13(_: (a, b), _: (c, d, e)):
-    Int32 -> Int32 -> Txxxxxxxxxxxxx \ (
-    ef - Logger
-) + Fs.FileWrite + Abort + Net.Http + Fs.FileRead with
-    Order[a],
-    Order[b],
-    Order[c],
-    Order[d],
-    Order[e] = x -> _ -> x
+    Int32 -> Int32 -> Txxxxxxxxxxxxx
+    \ (ef - Logger)
+        + Fs.FileWrite
+        + Abort
+        + Net.Http
+        + Fs.FileRead
+    with
+        Order[a],
+        Order[b],
+        Order[c],
+        Order[d],
+        Order[e] =
+    x -> _ -> x
 ```
