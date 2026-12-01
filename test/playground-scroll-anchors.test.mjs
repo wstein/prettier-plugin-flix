@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { pairTokenAnchors } from "../docs/assets/js/playground-token-anchors.js";
-import { mapScrollPosition } from "../docs/assets/js/playground-scroll.js";
+import { createScrollMapping } from "../docs/assets/js/playground-scroll.js";
 
 const token = (text, line) => ({ text, line });
 
@@ -16,15 +16,29 @@ test("corresponding tokens anchor intermediate lines and optional trailing comma
 
 test("scroll interpolation honors both scroll bounds and intermediate anchors", () => {
     const points = [[25, 80], [50, 180], [75, 220]];
-    assert.equal(mapScrollPosition(0, 100, 300, points), 0);
-    assert.equal(mapScrollPosition(100, 100, 300, points), 300);
-    assert.equal(mapScrollPosition(50, 100, 300, points), 180);
-    assert.equal(mapScrollPosition(62.5, 100, 300, points), 200);
-    assert.equal(mapScrollPosition(180, 300, 100, points.map(([a, b]) => [b, a])), 50);
-    assert.equal(mapScrollPosition(99, 100, 300, []), 297);
-    assert.equal(mapScrollPosition(20, 0, 300, points), 0);
-    assert.equal(mapScrollPosition(120, 100, 300, points), 300);
-    assert.equal(mapScrollPosition(60, 100, 300, [[20, 120], [40, 100], [80, 240]]), 200);
+    const map = createScrollMapping(100, 300, points);
+    assert.equal(map(0), 0);
+    assert.equal(map(100), 300);
+    assert.equal(map(50), 180);
+    assert.equal(map(62.5), 200);
+    assert.equal(map(180, 1), 50);
+    assert.equal(map(120), 300);
+    assert.equal(createScrollMapping(100, 300, [])(99), 297);
+    assert.equal(createScrollMapping(0, 300, points)(20), 0);
+    assert.equal(createScrollMapping(100, 300, [[20, 120], [40, 100], [80, 240]])(60), 200);
+});
+
+test("interpolate the final viewport when a token nearly coincides with one scroll limit", () => {
+    const points = [[50, 150], [98, 180], [99, 200]];
+    for (const [map, from] of [
+        [createScrollMapping(100, 300, points), 0],
+        [createScrollMapping(300, 100, points.map(([a, b]) => [b, a])), 1],
+    ]) {
+        assert.equal(map(50, from), 150);
+        assert.equal(map(98, from), 294);
+        assert.equal(map(99, from), 297);
+        assert.equal(map(297, 1 - from), 99);
+    }
 });
 
 test("linked views keep bounds, token positions, reformatting and horizontal offsets in sync", async () => {

@@ -440,6 +440,15 @@ for (const embedded of [false, true]) {
         await scroll(input, "top");
         await expect.poll(async () => (await metrics(input)).top).toBe(0);
         await expect.poll(async () => (await metrics(preview)).top).toBe(0);
+        // A single input pixel near EOF should not traverse a screenful of wrapped output.
+        const { gap, scale } = await editor.evaluate(async root => {
+            const [source, target] = root.querySelectorAll(".cm-scroller");
+            source.scrollTop = source.scrollHeight - source.clientHeight - 1;
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            const targetMax = target.scrollHeight - target.clientHeight;
+            return { gap: targetMax - target.scrollTop, scale: targetMax / (source.scrollHeight - source.clientHeight) };
+        });
+        expect(gap).toBeLessThanOrEqual(2 * scale + 1);
         await scroll(input, "bottom");
         await expect.poll(async () => { const m = await metrics(preview); return Math.abs(m.max - m.top); }).toBeLessThan(2);
         await scroll(preview, "top");
