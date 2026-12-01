@@ -7,29 +7,29 @@ options: { printWidth: 40 }
 ## Input
 
 ```flix
-def trail(): Int32 = alphaAlphaAlpha + // note
+def trail(alphaAlphaAlpha: Int32, betaBetaBeta: Int32): Int32 = alphaAlphaAlpha + // note
     betaBetaBeta
 
-def ownLine(): Int32 = alphaAlphaAlpha +
+def ownLine(alphaAlphaAlpha: Int32, betaBetaBeta: Int32, gammaGammaGamma: Int32): Int32 = alphaAlphaAlpha +
     // note
     betaBetaBeta + gammaGammaGamma
 
-def appendTrail(): List[Int32] = xs ::: // note
+def appendTrail(xs: List[Int32], ys: List[Int32]): List[Int32] = xs ::: // note
     ys
 
 def appendOwn(): List[Int32] = (1 :: 2 :: Nil) :::
     // note
     (3 :: 4 :: Nil) ::: Nil
 
-def appendLead(): List[Int32] = xs
+def appendLead(xs: List[Int32], ys: List[Int32]): List[Int32] = xs
     // note
     ::: ys
 
-def interpPlus(): String = "${a +
+def interpPlus(a: Int32, b: Int32): String = "${a +
     // note
     b}"
 
-def interpAppend(): String = "${xs :::
+def interpAppend(xs: List[Int32], ys: List[Int32]): String = "${xs :::
     // note
     ys}"
 ```
@@ -37,15 +37,25 @@ def interpAppend(): String = "${xs :::
 ## Output
 
 ```flix
-def trail(): Int32 = alphaAlphaAlpha +  // note
+def trail(
+    alphaAlphaAlpha: Int32,
+    betaBetaBeta: Int32
+): Int32 = alphaAlphaAlpha +  // note
     betaBetaBeta
 
-def ownLine(): Int32 = alphaAlphaAlpha +
+def ownLine(
+    alphaAlphaAlpha: Int32,
+    betaBetaBeta: Int32,
+    gammaGammaGamma: Int32
+): Int32 = alphaAlphaAlpha +
     // note
     betaBetaBeta
     + gammaGammaGamma
 
-def appendTrail(): List[Int32] = xs :::  // note
+def appendTrail(
+    xs: List[Int32],
+    ys: List[Int32]
+): List[Int32] = xs :::  // note
     ys
 
 def appendOwn(): List[Int32] = (
@@ -55,15 +65,24 @@ def appendOwn(): List[Int32] = (
     (3 :: 4 :: Nil)
     ::: Nil
 
-def appendLead(): List[Int32] = xs
+def appendLead(
+    xs: List[Int32],
+    ys: List[Int32]
+): List[Int32] = xs
     // note
     ::: ys
 
-def interpPlus(): String = "${a +
+def interpPlus(
+    a: Int32,
+    b: Int32
+): String = "${a +
     // note
     b}"
 
-def interpAppend(): String = "${xs :::
+def interpAppend(
+    xs: List[Int32],
+    ys: List[Int32]
+): String = "${xs :::
     // note
     ys}"
 ```

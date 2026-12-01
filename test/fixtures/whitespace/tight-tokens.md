@@ -7,13 +7,17 @@ description: "One example checks the tight qualifier and field-access arrow alon
 ## Input
 
 ```flix
-use Foo::Bar.{baz,qux}
-def f(s: S[r]): Int32 \ IO = s->field + (x -> x)(1)
+mod S {
+    use Foo::Bar.{baz,qux}
+    pub def f(s: S[r]): Int32 \ Read[r] = s->field + (x -> x)(baz() + qux())
+}
 ```
 
 ## Output
 
 ```flix
-use Foo::Bar.{baz, qux}
-def f(s: S[r]): Int32 \ IO = s->field + (x -> x)(1)
+mod S {
+    use Foo::Bar.{baz, qux}
+    pub def f(s: S[r]): Int32 \ Read[r] = s->field + (x -> x)(baz() + qux())
+}
 ```

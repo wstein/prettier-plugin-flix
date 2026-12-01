@@ -7,15 +7,15 @@ group: "Calls, blocks, and control flow"
 ## Input
 
 ```flix
-def a(): Unit = { println(1) } // c
+def a(): Unit \ IO = { println(1) } // c
 
-def b(): Unit = if (true) { println(1) } /* c */ else { println(2) }
+def b(): Unit \ IO = if (true) { println(1) } /* c */ else { println(2) }
 ```
 
 ## Output
 
 ```flix
-def a(): Unit = { println(1) }  // c
+def a(): Unit \ IO = { println(1) }  // c
 
-def b(): Unit = if (true) { println(1) } /* c */ else { println(2) }
+def b(): Unit \ IO = if (true) { println(1) } /* c */ else { println(2) }
 ```
