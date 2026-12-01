@@ -11,6 +11,8 @@ maxVersion: "0.79.0"
 ## Input
 
 ```flix
+use Fs.{FilePermission, FileStat}
+
 def runWithFileStat(f: Unit -> a \ ef): a \ (ef - FilePermission) + FileStat =
     run { f() } with handler FilePermission {
         def isReadable(filename, k) = k(Fs.FileStat.isReadable(filename))
@@ -22,6 +24,8 @@ def runWithFileStat(f: Unit -> a \ ef): a \ (ef - FilePermission) + FileStat =
 ## Output
 
 ```flix
+use Fs.{FilePermission, FileStat}
+
 def runWithFileStat(f: Unit -> a \ ef): a \ (ef - FilePermission) + FileStat =
     run { f() } with handler FilePermission {
         def isReadable(filename, k)   = k(Fs.FileStat.isReadable(filename))
