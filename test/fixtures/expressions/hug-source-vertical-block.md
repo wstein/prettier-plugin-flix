@@ -36,11 +36,11 @@ def group(f: (a, a) -> Bool, l: List[a]): List[a] =
         l
     )
 
-def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] \ Read[Static] =
+def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] =
     channels
         |> List.mapWithIndex(
             i -> match Admin.Admin(_, _, _, _, size, _, _, _) -> {
-                (Ref.get(size) > 0, i)
+                (size > 0, i)
             }
         )
         |> List.findLeft(match (b, _) -> b)
@@ -77,10 +77,10 @@ def group(f: (a, a) -> Bool, l: List[a]): List[a] =
         l
     )
 
-def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] \ Read[Static] =
+def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] =
     channels
         |> List.mapWithIndex(i -> match Admin.Admin(_, _, _, _, size, _, _, _) -> {
-            (Ref.get(size) > 0, i)
+            (size > 0, i)
         })
         |> List.findLeft(match (b, _) -> b)
 ```
@@ -117,7 +117,7 @@ def group(f: (a, a) -> Bool, l: List[a]):
     )
 
 def firstWithSize(channels: List[Admin]):
-    Option[(Bool, Int32)] \ Read[Static] =
+    Option[(Bool, Int32)] =
     channels
         |> List.mapWithIndex(
             i -> match Admin.Admin(
@@ -130,7 +130,7 @@ def firstWithSize(channels: List[Admin]):
                 _,
                 _
             ) -> {
-                (Ref.get(size) > 0, i)
+                (size > 0, i)
             }
         )
         |> List.findLeft(match (b, _) -> b)
@@ -167,7 +167,7 @@ def group(f: (a, a) -> Bool, l: List[a]): List[a] =
     )
 
 def firstWithSize(channels: List[Admin]):
-    Option[(Bool, Int32)] \ Read[Static] =
+    Option[(Bool, Int32)] =
     channels
         |> List.mapWithIndex(
             i -> match Admin.Admin(
@@ -180,7 +180,7 @@ def firstWithSize(channels: List[Admin]):
                 _,
                 _
             ) -> {
-                (Ref.get(size) > 0, i)
+                (size > 0, i)
             }
         )
         |> List.findLeft(match (b, _) -> b)
