@@ -1,14 +1,14 @@
 ---
 compiler: { stubs: [compact-pipe] }
-title: Fit the pipeline call opener before a long doc comment head
+title: Fit the pipeline call opener before a long line comment head
 options: { printWidth: 47 }
 ---
 
 ## Input
 
 ```flix
-def example(a: Int32): Int32 = { let x = a |> f(abcdefghijklmnopqrstuv -> /// note
- g(x)); x }
+def example(a: Int32): Int32 = { let x = a |> f(abcdefghijklmnopqrstuv -> // note
+ g(abcdefghijklmnopqrstuv)); x }
 ```
 
 ## Output
@@ -16,9 +16,8 @@ def example(a: Int32): Int32 = { let x = a |> f(abcdefghijklmnopqrstuv -> /// no
 ```flix
 def example(a: Int32): Int32 = {
     let x = a
-        |> f(abcdefghijklmnopqrstuv -> /// note
-            g(x)
-        );
+        |> f(abcdefghijklmnopqrstuv ->  // note
+            g(abcdefghijklmnopqrstuv));
     x
 }
 ```
@@ -26,9 +25,8 @@ def example(a: Int32): Int32 = {
 ```flix printWidth=46
 def example(a: Int32): Int32 = {
     let x = a |> f(
-        abcdefghijklmnopqrstuv -> /// note
-            g(x)
-    );
+        abcdefghijklmnopqrstuv ->  // note
+            g(abcdefghijklmnopqrstuv));
     x
 }
 ```
@@ -37,8 +35,10 @@ def example(a: Int32): Int32 = {
 def example(a: Int32): Int32 = {
     let x = a
         |> f(
-            abcdefghijklmnopqrstuv -> /// note
-                g(x)
+            abcdefghijklmnopqrstuv ->  // note
+                g(
+                    abcdefghijklmnopqrstuv
+                )
         );
     x
 }
@@ -47,9 +47,8 @@ def example(a: Int32): Int32 = {
 ```flix printWidth=42
 def example(a: Int32): Int32 = {
     let x = a |> f(
-        abcdefghijklmnopqrstuv -> /// note
-            g(x)
-    );
+        abcdefghijklmnopqrstuv ->  // note
+            g(abcdefghijklmnopqrstuv));
     x
 }
 ```
