@@ -7,7 +7,7 @@ description: "A trailing block-bodied lambda stays on the call line only when th
 ## Input
 
 ```flix
-def demo(anotherLongArgumentThatCanMove: String): Unit \ IO = veryLongOperationNameWithCallback(anotherLongArgumentThatCanMove, message -> {
+def demo(): Unit \ IO = veryLongOperationNameWithCallback("a message for the callback", message -> {
     println(message);
     println(message)
 })
@@ -16,10 +16,8 @@ def demo(anotherLongArgumentThatCanMove: String): Unit \ IO = veryLongOperationN
 ## Output
 
 ```flix
-def demo(
-    anotherLongArgumentThatCanMove: String
-): Unit \ IO = veryLongOperationNameWithCallback(
-    anotherLongArgumentThatCanMove,
+def demo(): Unit \ IO = veryLongOperationNameWithCallback(
+    "a message for the callback",
     message -> {
         println(message);
         println(message)
@@ -28,11 +26,8 @@ def demo(
 ```
 
 ```flix printWidth=100
-def demo(anotherLongArgumentThatCanMove: String): Unit \ IO = veryLongOperationNameWithCallback(
-    anotherLongArgumentThatCanMove,
-    message -> {
-        println(message);
-        println(message)
-    }
-)
+def demo(): Unit \ IO = veryLongOperationNameWithCallback("a message for the callback", message -> {
+    println(message);
+    println(message)
+})
 ```

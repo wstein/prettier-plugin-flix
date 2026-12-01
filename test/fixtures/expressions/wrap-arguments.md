@@ -7,31 +7,21 @@ description: "When the call no longer fits, the formatter places one argument pe
 ## Input
 
 ```flix
-def f(aaaaaaaaaaaaaaaa: Int32, bbbbbbbbbbbbbbbbbbbb: Int32, cccccccccccccccccccc: Int32, dddddddddddddddddddd: Int32): Int32 = g(aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccc, dddddddddddddddddddd)
+def f(): Int32 = g("aaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "cccccccccccccccccc", "dddddddddddddddddd")
 ```
 
 ## Output
 
 ```flix
-def f(
-    aaaaaaaaaaaaaaaa: Int32,
-    bbbbbbbbbbbbbbbbbbbb: Int32,
-    cccccccccccccccccccc: Int32,
-    dddddddddddddddddddd: Int32
-): Int32 =
+def f(): Int32 =
     g(
-        aaaaaaaaaaaaaaaa,
-        bbbbbbbbbbbbbbbbbbbb,
-        cccccccccccccccccccc,
-        dddddddddddddddddddd
+        "aaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbb",
+        "cccccccccccccccccc",
+        "dddddddddddddddddd"
     )
 ```
 
 ```flix printWidth=120
-def f(
-    aaaaaaaaaaaaaaaa: Int32,
-    bbbbbbbbbbbbbbbbbbbb: Int32,
-    cccccccccccccccccccc: Int32,
-    dddddddddddddddddddd: Int32
-): Int32 = g(aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbb, cccccccccccccccccccc, dddddddddddddddddddd)
+def f(): Int32 = g("aaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbb", "cccccccccccccccccc", "dddddddddddddddddd")
 ```
