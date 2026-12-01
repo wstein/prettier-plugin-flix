@@ -72,6 +72,17 @@ test("group verdicts, version exclusions and JSON counts describe the selected b
     }
 });
 
+test("compiler-rejected formatted examples belong in the errors chapter", () => {
+    const { fixture } = catalog().find(entry => entry.file === "errors/operation-result-kinds.md");
+    const source = fixture.lines.join("\n");
+    for (const prefix of ["", "/work/errors/test/fixtures/", "C:\\work\\test\\fixtures\\"]) {
+        assert.doesNotThrow(() => parseFixture(source, prefix + "errors/example.md"));
+        for (const chapter of ["declarations/", "declarations/errors/"]) {
+            assert.throws(() => parseFixture(source, prefix + chapter + "example.md"), /errors chapter/);
+        }
+    }
+});
+
 test("a stub environment is explicit and cannot refer outside its directory", () => {
     const { fixture } = catalog().find(entry => entry.file.endsWith("/align-record-access-call.md"));
     assert.deepEqual(fixture.meta.compiler.stubs, ["ball", "color"]);
