@@ -9,7 +9,7 @@ group: "Whitespace-sensitive operators"
 
 ```flix
 mod S {
-    pub def longField(s: S[r]): Int32 \ Read[r] = s/* receiver */->// field
+    pub def longField(s: S[r]): Int32 = s/* receiver */->// field
     veryLongFieldName
 }
 ```
@@ -18,7 +18,7 @@ mod S {
 
 ```flix
 mod S {
-    pub def longField(s: S[r]): Int32 \ Read[r] = s/* receiver */->// field
+    pub def longField(s: S[r]): Int32 = s/* receiver */->// field
     veryLongFieldName
 }
 ```
@@ -27,10 +27,7 @@ mod S {
 mod S {
     pub def longField(
         s: S[r]
-    ): Int32
-        \ Read[
-            r
-        ] = s/* receiver */->// field
+    ): Int32 = s/* receiver */->// field
     veryLongFieldName
 }
 ```
