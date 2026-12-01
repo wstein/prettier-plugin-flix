@@ -8,9 +8,9 @@ options: { printWidth: 40 }
 ## Input
 
 ```flix
-def f(xs: List[Int32], ys: List[Int32]): Int32 = match xs {
-    case x :: _ if x :: firstValueOfList :: secondValueOfList :: thirdValueOfList == ys => 1
-    case x :: _ if x > 0 and (firstValueOfList :: secondValueOfList :: thirdValueOfList) == ys => 2
+def f(xs: List[Int32], ys: List[Int32], firstValueOfList: Int32, secondValueOfList: Int32, thirdValueOfList: Int32): Int32 = match xs {
+    case x :: _ if x :: firstValueOfList :: secondValueOfList :: thirdValueOfList :: Nil == ys => 1
+    case x :: _ if x > 0 and (firstValueOfList :: secondValueOfList :: thirdValueOfList :: Nil) == ys => 2
     case _ => 0
 }
 ```
@@ -20,18 +20,23 @@ def f(xs: List[Int32], ys: List[Int32]): Int32 = match xs {
 ```flix
 def f(
     xs: List[Int32],
-    ys: List[Int32]
+    ys: List[Int32],
+    firstValueOfList: Int32,
+    secondValueOfList: Int32,
+    thirdValueOfList: Int32
 ): Int32 = match xs {
     case x :: _ if x
             :: firstValueOfList
             :: secondValueOfList
             :: thirdValueOfList
+            :: Nil
             == ys => 1
     case x :: _ if x > 0
             and (
                 firstValueOfList
                     :: secondValueOfList
                     :: thirdValueOfList
+                    :: Nil
             )
                 == ys => 2
     case _ => 0
@@ -39,9 +44,16 @@ def f(
 ```
 
 ```flix printWidth=100
-def f(xs: List[Int32], ys: List[Int32]): Int32 = match xs {
-    case x :: _ if x :: firstValueOfList :: secondValueOfList :: thirdValueOfList == ys        => 1
-    case x :: _ if x > 0 and (firstValueOfList :: secondValueOfList :: thirdValueOfList) == ys => 2
-    case _                                                                                     => 0
+def f(
+    xs: List[Int32],
+    ys: List[Int32],
+    firstValueOfList: Int32,
+    secondValueOfList: Int32,
+    thirdValueOfList: Int32
+): Int32 = match xs {
+    case x :: _ if x :: firstValueOfList :: secondValueOfList :: thirdValueOfList :: Nil == ys => 1
+    case x :: _ if x > 0
+            and (firstValueOfList :: secondValueOfList :: thirdValueOfList :: Nil) == ys => 2
+    case _ => 0
 }
 ```

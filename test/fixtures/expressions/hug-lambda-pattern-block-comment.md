@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [admin] }
 title: "Block comment in a trailing-lambda match pattern"
 description: "A block comment before the closing parenthesis of a long match pattern does not change whether the trailing lambda hugs its call across passes."
 group: "Pipelines and calls"
@@ -7,7 +8,7 @@ group: "Pipelines and calls"
 ## Input
 
 ```flix
-def firstWithSize(channels: List[Admin]): Option[Int32] =
+def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] \ Read[Static] =
     channels
         |> List.mapWithIndex(i -> match Admin.Admin(_, _, _, _, size, _, _, _ /* note */ ) -> {
             (Ref.get(size) > 0, i)
@@ -18,7 +19,7 @@ def firstWithSize(channels: List[Admin]): Option[Int32] =
 ## Output
 
 ```flix
-def firstWithSize(channels: List[Admin]): Option[Int32] =
+def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] \ Read[Static] =
     channels
         |> List.mapWithIndex(
             i -> match Admin.Admin(_, _, _, _, size, _, _, _ /* note */) -> {
@@ -29,7 +30,8 @@ def firstWithSize(channels: List[Admin]): Option[Int32] =
 ```
 
 ```flix printWidth=60
-def firstWithSize(channels: List[Admin]): Option[Int32] =
+def firstWithSize(channels: List[Admin]):
+    Option[(Bool, Int32)] \ Read[Static] =
     channels
         |> List.mapWithIndex(
             i -> match Admin.Admin(
@@ -49,7 +51,7 @@ def firstWithSize(channels: List[Admin]): Option[Int32] =
 ```
 
 ```flix printWidth=100
-def firstWithSize(channels: List[Admin]): Option[Int32] =
+def firstWithSize(channels: List[Admin]): Option[(Bool, Int32)] \ Read[Static] =
     channels
         |> List.mapWithIndex(i -> match Admin.Admin(_, _, _, _, size, _, _, _ /* note */) -> {
             (Ref.get(size) > 0, i)

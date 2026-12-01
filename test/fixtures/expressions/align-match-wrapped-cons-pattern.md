@@ -8,7 +8,7 @@ options: { printWidth: 24 }
 ## Input
 
 ```flix
-def e2(l: List[Int32]): List[Int32] = match l {
+def e2(l: List[Int32], firstValueOfList: Int32, secondValueOfList: Int32, thirdValueOfList: Int32): List[Int32] = match l {
     case x::rest => (if (x > 0) {
         x
     } else {
@@ -21,10 +21,14 @@ def e2(l: List[Int32]): List[Int32] = match l {
 ## Output
 
 ```flix
-def e2(l: List[Int32]):
-    List[
-        Int32
-    ] = match l {
+def e2(
+    l: List[Int32],
+    firstValueOfList: Int32,
+    secondValueOfList: Int32,
+    thirdValueOfList: Int32
+): List[
+    Int32
+] = match l {
     case x
         :: rest => (if (
         x > 0
@@ -44,10 +48,14 @@ def e2(l: List[Int32]):
 ```
 
 ```flix printWidth=23
-def e2(l: List[Int32]):
-    List[
-        Int32
-    ] = match l {
+def e2(
+    l: List[Int32],
+    firstValueOfList: Int32,
+    secondValueOfList: Int32,
+    thirdValueOfList: Int32
+): List[
+    Int32
+] = match l {
     case x
         :: rest => (if (
         x > 0

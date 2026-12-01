@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [outcome] }
 title: Record lambda in a multiline call
 description: A multiline call keeps the record opener with the lambda and places following arguments on separate lines.
 options: { printWidth: 80 }

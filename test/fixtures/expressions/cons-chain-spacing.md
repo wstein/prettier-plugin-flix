@@ -1,5 +1,5 @@
 ---
-compiler: { packages: [Foo] }
+compiler: { packages: [Foo], stubs: [increment] }
 title: "Normalize list cons spacing and keep leading operators when wrapping"
 description: "List cons in expressions and patterns is spaced. List append stays spaced and use paths stay tight."
 group: "Operators"
@@ -32,7 +32,7 @@ def fs(): List[Int32 -> Int32] = (x -> {
 })::(firstIncrementFunction)::(secondIncrementFunction)::(thirdIncrementFunction)::Nil
 
 def headOf(xs: List[Int32]): Int32 = match xs {
-    case x::y::_ => x
+    case x::_ => x
     case Nil => 0
 }
 
@@ -74,8 +74,8 @@ def fs(): List[Int32 -> Int32] = (x -> {
     :: Nil
 
 def headOf(xs: List[Int32]): Int32 = match xs {
-    case x :: y :: _ => x
-    case Nil         => 0
+    case x :: _ => x
+    case Nil    => 0
 }
 
 def mixedHead(xs: List[Int32]): Int32 = match xs {
@@ -129,8 +129,8 @@ def fs(): List[Int32 -> Int32] = (x -> {
 def headOf(
     xs: List[Int32]
 ): Int32 = match xs {
-    case x :: y :: _ => x
-    case Nil         => 0
+    case x :: _ => x
+    case Nil    => 0
 }
 
 def mixedHead(

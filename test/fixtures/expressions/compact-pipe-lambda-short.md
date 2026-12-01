@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Keep short pipeline callbacks flat
 options: { printWidth: 40 }
 ---
@@ -6,13 +7,13 @@ options: { printWidth: 40 }
 ## Input
 
 ```flix
-def f() = { let x = a |> f(x -> g(x)); x }
+def example(a: Int32): Int32 = { let x = a |> f(x -> g(x)); x }
 ```
 
 ## Output
 
 ```flix
-def f() = {
+def example(a: Int32): Int32 = {
     let x = a |> f(x -> g(x));
     x
 }

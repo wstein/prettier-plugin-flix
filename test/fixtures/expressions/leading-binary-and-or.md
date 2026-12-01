@@ -7,25 +7,35 @@ options: { printWidth: 80 }
 ## Input
 
 ```flix
-def compact(): Bool = a and b or c
+def compact(a: Bool, b: Bool, c: Bool): Bool = a and b or c
 
-def andChain(): Bool = veryLongNameAAAAAAAA and veryLongNameBBBBBBBB and veryLongNameCCCCCCCC and veryLongNameDDDDDDDD
+def andChain(veryLongNameAAAAAAAA: Bool, veryLongNameBBBBBBBB: Bool, veryLongNameCCCCCCCC: Bool, veryLongNameDDDDDDDD: Bool): Bool = veryLongNameAAAAAAAA and veryLongNameBBBBBBBB and veryLongNameCCCCCCCC and veryLongNameDDDDDDDD
 
-def orChain(): Bool = veryLongNameAAAAAAAA or veryLongNameBBBBBBBB or veryLongNameCCCCCCCC or veryLongNameDDDDDDDD
+def orChain(veryLongNameAAAAAAAA: Bool, veryLongNameBBBBBBBB: Bool, veryLongNameCCCCCCCC: Bool, veryLongNameDDDDDDDD: Bool): Bool = veryLongNameAAAAAAAA or veryLongNameBBBBBBBB or veryLongNameCCCCCCCC or veryLongNameDDDDDDDD
 ```
 
 ## Output
 
 ```flix
-def compact(): Bool = a and b or c
+def compact(a: Bool, b: Bool, c: Bool): Bool = a and b or c
 
-def andChain(): Bool =
+def andChain(
+    veryLongNameAAAAAAAA: Bool,
+    veryLongNameBBBBBBBB: Bool,
+    veryLongNameCCCCCCCC: Bool,
+    veryLongNameDDDDDDDD: Bool
+): Bool =
     veryLongNameAAAAAAAA
         and veryLongNameBBBBBBBB
         and veryLongNameCCCCCCCC
         and veryLongNameDDDDDDDD
 
-def orChain(): Bool =
+def orChain(
+    veryLongNameAAAAAAAA: Bool,
+    veryLongNameBBBBBBBB: Bool,
+    veryLongNameCCCCCCCC: Bool,
+    veryLongNameDDDDDDDD: Bool
+): Bool =
     veryLongNameAAAAAAAA
         or veryLongNameBBBBBBBB
         or veryLongNameCCCCCCCC
@@ -33,15 +43,29 @@ def orChain(): Bool =
 ```
 
 ```flix printWidth=40
-def compact(): Bool = a and b or c
+def compact(
+    a: Bool,
+    b: Bool,
+    c: Bool
+): Bool = a and b or c
 
-def andChain(): Bool =
+def andChain(
+    veryLongNameAAAAAAAA: Bool,
+    veryLongNameBBBBBBBB: Bool,
+    veryLongNameCCCCCCCC: Bool,
+    veryLongNameDDDDDDDD: Bool
+): Bool =
     veryLongNameAAAAAAAA
         and veryLongNameBBBBBBBB
         and veryLongNameCCCCCCCC
         and veryLongNameDDDDDDDD
 
-def orChain(): Bool =
+def orChain(
+    veryLongNameAAAAAAAA: Bool,
+    veryLongNameBBBBBBBB: Bool,
+    veryLongNameCCCCCCCC: Bool,
+    veryLongNameDDDDDDDD: Bool
+): Bool =
     veryLongNameAAAAAAAA
         or veryLongNameBBBBBBBB
         or veryLongNameCCCCCCCC

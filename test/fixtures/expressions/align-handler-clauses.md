@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [canvas, align-eff] }
 title: Align the equals signs of neighboring handler clauses
 description: "Single-line operation signatures share a column even when their lengths differ substantially."
 options: { printWidth: 100 }
@@ -23,8 +24,8 @@ mod CanvasExample {
         }
 }
 
-def handle(f: Unit -> Int32 \ Canvas): Int32 =
-    run { f() } with handler Canvas {
+def handle(f: Unit -> Int32 \ AlignEff): Int32 =
+    run { f() } with handler AlignEff {
         def short(k) = k()
         def longer(_x, k) =
             let value = 1;
@@ -43,7 +44,7 @@ def byCase(xs: List[Int32]): Int32 = match xs {
     case x :: Nil => x
 
     case 0 :: _ => 0
-    case _ => 1
+    case 2 :: _ => 1
 
     // A separate group.
     case 1 :: _ => 1
@@ -59,7 +60,7 @@ def byKey(): Map[String, Int32] = Map#{
     "zz" => 4
 }
 
-def fields() = {
+def fields(): { a = Int32, wide = Int32, c = Int32, zz = Int32 } = {
     a = 1,
     wide = 2,
 
@@ -88,8 +89,8 @@ mod CanvasExample {
         }
 }
 
-def handle(f: Unit -> Int32 \ Canvas): Int32 =
-    run { f() } with handler Canvas {
+def handle(f: Unit -> Int32 \ AlignEff): Int32 =
+    run { f() } with handler AlignEff {
         def short(k)      = k()
         def longer(_x, k) =
             let value = 1;
@@ -108,7 +109,7 @@ def byCase(xs: List[Int32]): Int32 = match xs {
     case x :: Nil => x
 
     case 0 :: _ => 0
-    case _      => 1
+    case 2 :: _ => 1
 
     // A separate group.
     case 1 :: _      => 1
@@ -124,7 +125,7 @@ def byKey(): Map[String, Int32] = Map#{
     "zz" => 4
 }
 
-def fields() = {
+def fields(): {a = Int32, wide = Int32, c = Int32, zz = Int32} = {
     a    = 1,
     wide = 2,
 
@@ -155,8 +156,10 @@ mod CanvasExample {
         }
 }
 
-def handle(f: Unit -> Int32 \ Canvas): Int32 =
-    run { f() } with handler Canvas {
+def handle(
+    f: Unit -> Int32 \ AlignEff
+): Int32 =
+    run { f() } with handler AlignEff {
         def short(k)      = k()
         def longer(_x, k) =
             let value = 1;
@@ -177,7 +180,7 @@ def byCase(
     case x :: Nil => x
 
     case 0 :: _ => 0
-    case _      => 1
+    case 2 :: _ => 1
 
     // A separate group.
     case 1 :: _      => 1
@@ -193,7 +196,12 @@ def byKey(): Map[String, Int32] = Map#{
     "zz" => 4
 }
 
-def fields() = {
+def fields(): {
+    a = Int32,
+    wide = Int32,
+    c = Int32,
+    zz = Int32
+} = {
     a    = 1,
     wide = 2,
 

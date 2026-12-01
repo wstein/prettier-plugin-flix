@@ -8,7 +8,7 @@ description: The indentation of the nested module counts toward the width. At wi
 ```flix
 mod Outer {
  mod Inner {
-    def labels() = Map#{
+    def labels(): Map[String, Int32] = Map#{
         "a" => 123456789,
         "longer" => 2
     }
@@ -26,7 +26,7 @@ mod Outer {
 ```flix
 mod Outer {
     mod Inner {
-        def labels() = Map#{
+        def labels(): Map[String, Int32] = Map#{
             "a"      => 123456789,
             "longer" => 2
         }
@@ -42,7 +42,11 @@ mod Outer {
 ```flix printWidth=32
 mod Outer {
     mod Inner {
-        def labels() = Map#{
+        def labels():
+            Map[
+                String,
+                Int32
+            ] = Map#{
             "a" => 123456789,
             "longer" => 2
         }

@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [assert] }
 title: "Map entries and index selection"
 group: "Additional language constructs"
 source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Exp.Indexable.flix#L86"

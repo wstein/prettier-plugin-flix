@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Preserve a pipeline callback comment before the separator
 options: { printWidth: 60 }
 ---
@@ -6,8 +7,8 @@ options: { printWidth: 60 }
 ## Input
 
 ```flix
-def f // note
-() = { let missingValues = a |> f(x -> // comment123456789012
+def example // note
+(a: Int32): Int32 = { let missingValues = a |> f(x -> // comment123456789012
  g(x)) // note
 ; missingValues }
 ```
@@ -15,8 +16,8 @@ def f // note
 ## Output
 
 ```flix
-def f  // note
-() = {
+def example  // note
+(a: Int32): Int32 = {
     let missingValues = a
         |> f(
             x ->  // comment123456789012

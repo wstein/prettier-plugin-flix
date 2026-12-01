@@ -1,4 +1,5 @@
 ---
+compiler: { stubs: [compact-pipe] }
 title: Fit pipeline doc comment heads independently
 options: { printWidth: 44 }
 ---
@@ -6,14 +7,14 @@ options: { printWidth: 44 }
 ## Input
 
 ```flix
-def f() = { let missingValues = a |> f(x -> /// note
+def example(a: Int32): Int32 = { let missingValues = a |> f(x -> /// note
  g(x)); missingValues }
 ```
 
 ## Output
 
 ```flix
-def f() = {
+def example(a: Int32): Int32 = {
     let missingValues = a |> f(x -> /// note
         g(x)
     );
@@ -22,7 +23,7 @@ def f() = {
 ```
 
 ```flix printWidth=43
-def f() = {
+def example(a: Int32): Int32 = {
     let missingValues = a
         |> f(x -> /// note
             g(x)
