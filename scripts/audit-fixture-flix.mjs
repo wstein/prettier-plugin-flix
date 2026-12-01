@@ -166,11 +166,15 @@ async function main(argv) {
     }
     const counts = { checked: cases.length, passed: cases.length - expectedErrors - failures.length,
         expectedErrors, failed: failures.length, failedInputs: failedInputs.size,
-        outputOnlyFailures: failures.filter(f => f.outputOnly).length, skipped: skipped.length };
-    if (values.json) console.log(JSON.stringify({ version, counts, failures, skipped }, null, 2));
+        outputOnlyFailures: failures.filter(f => f.outputOnly).length };
+    if (values.json) console.log(JSON.stringify({ version, counts: { ...counts, skipped: skipped.length }, failures, skipped }, null, 2));
     else {
         for (const item of failures) console.log(item.file, item.outputOnly ? "Output (input passed)" : item.section, "line", item.line, JSON.stringify(item.options),
             item.diagnostics.map((d) => d.kind + " " + d.code + " at " + d.file + ":" + (d.markdownLine ?? d.line) + " " + d.message).join("; ") || "unexpected success");
+        if (skipped.length && !values["pinned-only"]) {
+            console.log(`Outside the Flix ${version} selection (${skipped.length} ${skipped.length === 1 ? "block" : "blocks"}):`);
+            for (const { file, line, section } of skipped) console.log(`  ${file}:${line} (${section})`);
+        }
         console.log(counts);
     }
     process.exitCode = failures.length ? 1 : 0;
