@@ -8,6 +8,8 @@ source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Exp.Jvm.G
 ## Input
 
 ```flix
+import java.awt.Point
+
 @Test
 def testGetField02(): Unit \ Assert + IO =
     assertEq(expected = 43, new Point(42, 43).y)
@@ -16,6 +18,8 @@ def testGetField02(): Unit \ Assert + IO =
 ## Output
 
 ```flix
+import java.awt.Point
+
 @Test
 def testGetField02(): Unit \ Assert + IO =
     assertEq(expected = 43, new Point(42, 43).y)

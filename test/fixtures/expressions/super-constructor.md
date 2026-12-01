@@ -7,15 +7,19 @@ source: "https://github.com/flix/flix/blob/v0.80.0/main/test/ca/uwaterloo/flix/l
 ## Input
 
 ```flix
+import java.lang.Object
+
 def foo(): Unit \ IO =
-    let _ = new S { def new(): S \ IO = super() };
+    let _ = new Object { def new(): Object \ IO = super() };
     ()
 ```
 
 ## Output
 
 ```flix
+import java.lang.Object
+
 def foo(): Unit \ IO =
-    let _ = new S { def new (): S \ IO = super() };
+    let _ = new Object { def new (): Object \ IO = super() };
     ()
 ```

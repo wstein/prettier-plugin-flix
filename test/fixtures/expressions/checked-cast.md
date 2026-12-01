@@ -7,11 +7,15 @@ source: "https://github.com/flix/flix/blob/v0.80.0/main/test/flix/Test.Exp.Check
 ## Input
 
 ```flix
-def upcast(x: Num): Object = checked_cast(Box.box(x))
+import java.lang.Object
+
+def upcast(x: String): Object = checked_cast(x)
 ```
 
 ## Output
 
 ```flix
-def upcast(x: Num): Object = checked_cast(Box.box(x))
+import java.lang.Object
+
+def upcast(x: String): Object = checked_cast(x)
 ```
