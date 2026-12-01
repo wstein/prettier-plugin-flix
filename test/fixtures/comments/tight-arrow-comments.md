@@ -9,7 +9,7 @@ group: "Whitespace-sensitive operators"
 
 ```flix
 mod S {
-    pub def f(s: S[r]): Int32 \ Read[r] = s/* c */->/* c */fst
+    pub def f(s: S[r]): Int32 = s/* c */->/* c */fst
 }
 ```
 
@@ -17,6 +17,6 @@ mod S {
 
 ```flix
 mod S {
-    pub def f(s: S[r]): Int32 \ Read[r] = s/* c */->/* c */fst
+    pub def f(s: S[r]): Int32 = s/* c */->/* c */fst
 }
 ```

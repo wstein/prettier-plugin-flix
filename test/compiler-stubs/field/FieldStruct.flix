@@ -1,1 +1,1 @@
-pub struct S[r] { mut field: Int32, mut fst: Int32, mut veryLongFieldName: Int32 }
+pub struct S[r] { field: Int32, fst: Int32, veryLongFieldName: Int32 }

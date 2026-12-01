@@ -9,7 +9,7 @@ description: "One example checks the tight qualifier and field-access arrow alon
 ```flix
 mod S {
     use Foo::Bar.{baz,qux}
-    pub def f(s: S[r]): Int32 \ Read[r] = s->field + (x -> x)(baz() + qux())
+    pub def f(s: S[r]): Int32 = s->field + (x -> x)(baz() + qux())
 }
 ```
 
@@ -18,6 +18,6 @@ mod S {
 ```flix
 mod S {
     use Foo::Bar.{baz, qux}
-    pub def f(s: S[r]): Int32 \ Read[r] = s->field + (x -> x)(baz() + qux())
+    pub def f(s: S[r]): Int32 = s->field + (x -> x)(baz() + qux())
 }
 ```
