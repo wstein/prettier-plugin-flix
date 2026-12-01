@@ -1660,9 +1660,7 @@ export class Printer {
         const gap = this.after(headLast, " ", true);
         if (typeof head === "object" && "type" in head && head.type === "label" && head.label === "vertical-effect-sum") {
             const body = cs[ai + 1];
-            if (body && !this.hasComment(arrow) && !this.subtreeHasComment(body)) {
-                return { head, gap, arrow, tail: [this.tok(arrow), indent([hardline, this.print(body)])] };
-            }
+            return { head, gap, arrow, tail: [this.tok(arrow), indent([hardline, this.print(body)])] };
         }
         return { head, gap, arrow, tail: [this.tok(arrow), this.printEqBodyTail(cs, ai, k, arrow)] };
     }
@@ -1886,23 +1884,30 @@ export class Printer {
             // Break a long effect sum at its outer operators before splitting an operand.
             const sum = effect && withoutTypeWrapper(effect);
             const sumKind = sum && kind(sum);
-            if (chain <= width && sum &&
-                (sumKind === "EffectSumType" || sumKind === "OperationSumType") &&
-                (rows[1].includes("\n") || this.tabWidth + util.getStringWidth(rows[1]) + trailerWidth > width)) {
-                const tails: Doc[] = [];
-                let operand = sum;
-                while (kind(operand) === sumKind) {
-                    const [left, operator, right] = kids(operand);
-                    tails.unshift([hardline, this.print(operator), " ", this.print(right)]);
-                    operand = left;
+            if (chain <= width && sum && (sumKind === "EffectSumType" || sumKind === "OperationSumType")) {
+                const effectWidth = this.tabWidth + util.getStringWidth(rows[1]);
+                const effectOverflows = effectWidth + (clauses.length ? 0 : trailerWidth) > width;
+                const clauseNeedsLine = clauses.length > 0 &&
+                    this.tabWidth + util.getStringWidth(rest.join(" ")) + trailerWidth > width;
+                if (effectOverflows || clauseNeedsLine) {
+                    let effectDoc = parts[1];
+                    if (effectOverflows) {
+                        const tails: Doc[] = [];
+                        let operand = sum;
+                        while (kind(operand) === sumKind) {
+                            const [left, operator, right] = kids(operand);
+                            tails.unshift([hardline, this.print(operator), " ", this.print(right)]);
+                            operand = left;
+                        }
+                        effectDoc = [this.print(slash), " ", this.print(operand), indent(tails)];
+                    }
+                    const inline = prefixWidth + 1 + util.getStringWidth(rows[0]) + 2 <= width;
+                    const continuation = inline ? [] : [hardline, parts[0]];
+                    return doc.builders.label("vertical-effect-sum", [prefix, inline ? [" ", parts[0]] : "", indent([
+                        ...continuation, hardline, effectDoc,
+                        ...parts.slice(2).map(clause => [hardline, clause]),
+                    ])]);
                 }
-                const effectDoc = [this.print(slash), " ", this.print(operand), indent(tails)];
-                const inline = prefixWidth + 1 + util.getStringWidth(rows[0]) + 2 <= width;
-                const continuation = inline ? [] : [hardline, parts[0]];
-                return doc.builders.label("vertical-effect-sum", [prefix, inline ? [" ", parts[0]] : "", indent([
-                    ...continuation, hardline, effectDoc,
-                    ...parts.slice(2).map(clause => [hardline, clause]),
-                ])]);
             }
             // The remaining parts share the next line with `=` and the body column.
             if (chain <= width &&
