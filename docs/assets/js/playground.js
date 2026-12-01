@@ -55,13 +55,14 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
         source: saved?.input.doc ?? initial.source, output: initialOutput, anchors: saved?.anchors,
     };
     let highlighter;
+    let inputHighlightFrame;
     let fixtures;
     let exampleGroups = [];
     let highlightingFailed = false;
     let announceTakeOver = false;
 
     let cursorPending = false;
-    const input = createEditor(playground.querySelector("[data-input]"), queuePreview, initial?.source, onInputCursor, status.id, saved?.input);
+    const input = createEditor(playground.querySelector("[data-input]"), onInputEdit, initial?.source, onInputCursor, status.id, saved?.input);
     const output = createEditor(formatted, undefined, preview?.output);
     let previewSource = preview ? input.view.state.doc : undefined;
     const canSync = () => scrollToggle.checked && !formatted.hidden && preview && previewSource === input.view.state.doc;
@@ -131,6 +132,16 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
         useFormatted.disabled = preview.output === input.view.state.doc.toString();
     }
 
+    function onInputEdit() {
+        if (highlighter && inputHighlightFrame === undefined) {
+            inputHighlightFrame = requestAnimationFrame(() => {
+                inputHighlightFrame = undefined;
+                highlighter.apply(input.view);
+            });
+        }
+        queuePreview();
+    }
+
     function queuePreview() {
         const id = revision = ++nextRequest;
         clearTimeout(timer);
@@ -144,7 +155,6 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
     }
 
     function updatePreview(id) {
-        highlighter?.apply(input.view);
         const invalidWidth = !printWidth.validity.valid;
         if (invalidWidth) {
             printWidth.setAttribute("aria-invalid", "true");
@@ -586,6 +596,7 @@ function mountWorkbench(playground, { initial, onChange, saved } = {}) {
 
     return () => {
         lifetime.abort();
+        if (inputHighlightFrame !== undefined) cancelAnimationFrame(inputHighlightFrame);
         clearTimeout(timer);
         cancelRequest?.();
         const saved = {
