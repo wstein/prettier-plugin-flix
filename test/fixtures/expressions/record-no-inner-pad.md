@@ -16,12 +16,12 @@ def upd(r: { x = Int32 | a }): { x = Int32 | a } = { x = 2 | r }
 def pat(r: { x = Int32 | a }): Int32 = match r {
     case { x = n | _ } => n
 }
-def open(r: { | a }): Int32 = 1
-def effect(): Unit \ { Chan, NonDet } = ()
-def schema(x: #{ A(Int32) }): Unit = ()
-def blockLike(): Int32 = { x }
+def open(_r: { | a }): Int32 = 1
+def effect(rx: Receiver[Unit]): Unit \ { Chan, NonDet } = Channel.recv(rx)
+def schema(_x: #{ A(Int32) }): Unit = ()
+def blockLike(x: Int32): Int32 = { x }
 def nested(): Unit = {
-    let s = { alpha = 1, beta = { inner1 = 100000, inner2 = 2, inner3 = 3, inner4 = 4 } };
+    let _s = { alpha = 1, beta = { inner1 = 100000, inner2 = 2, inner3 = 3, inner4 = 4 } };
     ()
 }
 def vertical(): { x = Int32, y = Int32 } = {
@@ -41,12 +41,12 @@ def upd(r: {x = Int32 | a}): {x = Int32 | a} = {x = 2 | r}
 def pat(r: {x = Int32 | a}): Int32 = match r {
     case {x = n | _} => n
 }
-def open(r: { | a}): Int32 = 1
-def effect(): Unit \ { Chan, NonDet } = ()
-def schema(x: #{ A(Int32) }): Unit = ()
-def blockLike(): Int32 = { x }
+def open(_r: { | a}): Int32 = 1
+def effect(rx: Receiver[Unit]): Unit \ { Chan, NonDet } = Channel.recv(rx)
+def schema(_x: #{ A(Int32) }): Unit = ()
+def blockLike(x: Int32): Int32 = { x }
 def nested(): Unit = {
-    let s = {
+    let _s = {
         alpha = 1,
         beta = {inner1 = 100000, inner2 = 2, inner3 = 3, inner4 = 4}
     };
@@ -81,13 +81,14 @@ def pat(r: {
 }): Int32 = match r {
     case {x = n | _} => n
 }
-def open(r: { | a}): Int32 = 1
-def effect(): Unit \ { Chan, NonDet } =
-    ()
-def schema(x: #{ A(Int32) }): Unit = ()
-def blockLike(): Int32 = { x }
+def open(_r: { | a}): Int32 = 1
+def effect(rx: Receiver[Unit]): Unit
+    \ { Chan, NonDet } =
+    Channel.recv(rx)
+def schema(_x: #{ A(Int32) }): Unit = ()
+def blockLike(x: Int32): Int32 = { x }
 def nested(): Unit = {
-    let s = {
+    let _s = {
         alpha = 1,
         beta = {
             inner1 = 100000,
