@@ -13,12 +13,14 @@ let highlighterPromise;
 let nextRequest = 0;
 
 function readableDiagnostic(message) {
-    if (message.startsWith("no viable alternative at input ")) {
-        return message.replace(/^[^\r\n]+/, "Invalid syntax.");
+    // Keep the status line short; Prettier may append a code frame after the summary.
+    const first = message.split(/\r?\n/, 1)[0];
+    if (first.startsWith("no viable alternative at input ")) {
+        return "Invalid syntax.";
     }
 
-    return message.replace(
-        /^(?:mismatched|extraneous) input ([^\r\n]+) expecting \{[^\r\n]*\}(?=\r?\n|$)/,
+    return first.replace(
+        /^(?:mismatched|extraneous) input ([^\r\n]+) expecting \{[^\r\n]*\}$/,
         (_, token) => token === "'<EOF>'" ? "Unexpected end of input." : `Unexpected input ${token}.`,
     );
 }

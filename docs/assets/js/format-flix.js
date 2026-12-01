@@ -7,6 +7,19 @@ import { grammarForId, loadFormatterGrammar } from "./browser-grammar.js";
 
 export { loadFormatterGrammar };
 
+/**
+ * CodeMirror documents often end with a trailing newline. An EOF error then
+ * lands on empty trailing lines; point at the end of the last content line.
+ */
+export function locationForSource(source, location) {
+    if (!location) return location;
+    const lines = source.split("\n");
+    if (location.line !== lines.length || lines.at(-1) !== "") return location;
+    let line = location.line - 1;
+    while (line > 1 && lines[line - 1] === "") line -= 1;
+    return { line, column: Array.from(lines[line - 1]).length + 1 };
+}
+
 export async function formatFlix(source, options) {
     await loadFormatterGrammar(options);
     return format(source, { ...options, parser: "flix", plugins: [flix] });
@@ -18,7 +31,10 @@ export async function formatFlixPreview(source, options) {
     } catch (error) {
         if (!(error instanceof SyntaxError)) throw error;
         const output = await recoverFormatting(source, { ...defaultOptions, useTabs: false, ...options }, formatFlix);
-        return { output, error: { message: error.message, location: error.loc?.start } };
+        return {
+            output,
+            error: { message: error.message, location: locationForSource(source, error.loc?.start) },
+        };
     }
 }
 
