@@ -92,7 +92,7 @@ The fixture catalog groups related Markdown fixtures on a chapter page. Each cha
 
 Install Hugo 0.154.5 and run `npm ci` and `npm run docs:build` to generate the site in `docs/public/`. Build inputs come from the same Markdown files as the formatter tests. GitHub Actions builds the catalog on pull requests and deploys it to GitHub Pages from `main`.
 
-## Check fixture groups with Flix 0.81.0
+## Check fixture groups with Flix
 
 After `npm ci`, list the groups, then run one chapter or one of its named subgroups:
 
@@ -102,6 +102,17 @@ npm run audit:fixture-flix -- --group options
 npm run audit:fixture-flix -- --group expressions/record-field-alignment
 npm run audit:fixture-flix -- --group errors
 ```
+
+The default compiler is Flix 0.81.0. Select a different release with `--flix-version`.
+To check only fixtures and output variants pinned to an older release, run:
+
+```sh
+npm run audit:fixture-flix -- --flix-version 0.80.0 --pinned-only
+npm run audit:fixture-flix -- --flix-version 0.79.0 --pinned-only
+```
+
+A selected variant also checks the fixture input with that compiler. Omit
+`--pinned-only` to include unpinned fixtures compatible with the selected release.
 
 Progress on stderr shows the current group’s short name, elapsed time and completed blocks. Terminals update in place. Redirected logs receive a heartbeat every ten seconds and the final count.
 

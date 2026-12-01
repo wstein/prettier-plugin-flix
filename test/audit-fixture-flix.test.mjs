@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { accepts, catalog } from "../scripts/audit-fixture-flix.mjs";
+import { accepts, catalog, selectBlocks } from "../scripts/audit-fixture-flix.mjs";
 import { parseFixture } from "./fixture.mjs";
 
 const script = "scripts/audit-fixture-flix.mjs";
@@ -28,6 +28,15 @@ test("groups are discoverable before starting Java and unknown groups fail", () 
     const invalid = spawnSync(process.execPath, [script, "--group", "unknown"], options);
     assert.equal(invalid.status, 2);
     assert.match(invalid.stderr, /Unknown group/);
+});
+
+test("a version-pinned output brings its input into the matching compiler run", () => {
+    const { fixture } = catalog().find(entry => entry.file.endsWith("/trailing-slash-comment-kinds.md"));
+    const selected = version => selectBlocks(fixture, version, true).filter(block => block.eligible);
+    assert.deepEqual(selected("0.79.0").map(b => b.block), [fixture.input, fixture.outputs[1]]);
+    assert.deepEqual(selected("0.80.0").map(b => b.block), [fixture.input, fixture.outputs[0]]);
+    assert.deepEqual(selected("0.81.0"), []);
+    assert.deepEqual(selectBlocks(fixture, "0.79.0", true, true), selected("0.79.0").slice(0, 1));
 });
 
 test("a stub environment is explicit and cannot refer outside its directory", () => {
