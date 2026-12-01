@@ -822,6 +822,24 @@ test("a cancelled GitHub import cannot clear a newer import's loading state", as
     await expect(input).toHaveText("def newSource(): Int32 = 2");
 });
 
+test("embedded input highlights an edit on the next frame before the preview refreshes", async ({ page }) => {
+    await page.goto(siteUrl + "comments/#trailing-block-comment");
+    const editor = page.locator("#trailing-block-comment [data-embedded-playground]").first();
+    const input = editor.getByRole("textbox", { name: "Flix input" });
+    const output = editor.getByRole("textbox", { name: "Preview" });
+    await expect(input.locator(".flix-token").first()).toBeVisible();
+    await input.press("Control+End");
+    const previousOutput = await output.textContent();
+    await page.clock.install();
+    await page.clock.pauseAt(new Date(Date.now() + 1000));
+    await page.keyboard.insertText("\n// frame probe");
+    await page.clock.runFor(32);
+    expect(await input.locator(".flix-token").allTextContents()).toContain("// frame probe");
+    expect(await output.textContent()).toBe(previousOutput);
+    await page.clock.runFor(300);
+    await expect(output).toContainText("// frame probe");
+});
+
 test("the live preview keeps trailing comments, reports cursor selection, and recovers from a syntax error", async ({ page }) => {
     await page.goto(siteUrl + "playground/");
     const input = page.getByRole("textbox", { name: "Flix input" });
